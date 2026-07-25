@@ -1,0 +1,88 @@
+---
+import LegalPage from '../layouts/LegalPage.astro';
+import { BUSINESS, SITE } from '../consts';
+---
+
+<LegalPage
+  title="Política de Privacidad | Kovenza"
+  description="Cómo Kovenza recoge, usa y protege los datos personales que nos dejas en el formulario de contacto, conforme a la Ley N° 29733 de Protección de Datos Personales."
+  heading="Política de Privacidad"
+  updated="24 de julio de 2026"
+>
+  <p>
+    Esta política explica qué datos personales recoge <strong>{BUSINESS.legalName}</strong> (RUC
+    {BUSINESS.taxId}), con domicilio en {BUSINESS.address.street}, {BUSINESS.address.district},
+    {BUSINESS.address.city}, a través del sitio {SITE.name}, con qué finalidad los trata y qué
+    derechos tienes sobre ellos. Se rige por la Ley N° 29733, Ley de Protección de Datos Personales,
+    y su reglamento.
+  </p>
+
+  <h2>1. Qué datos recogemos</h2>
+  <p>Solo los que nos entregas voluntariamente en el formulario de contacto:</p>
+  <ul>
+    <li>Nombre y apellido</li>
+    <li>Empresa (opcional)</li>
+    <li>Correo electrónico</li>
+    <li>Teléfono o WhatsApp (opcional)</li>
+    <li>Tipo de proyecto, presupuesto estimado y el mensaje que nos escribes</li>
+  </ul>
+  <p>
+    No recogemos datos sensibles, no usamos cookies de publicidad ni de seguimiento de terceros, y
+    no elaboramos perfiles de comportamiento.
+  </p>
+
+  <h2>2. Para qué los usamos</h2>
+  <ul>
+    <li>Responder tu consulta y preparar una propuesta comercial</li>
+    <li>Coordinar reuniones y hacer seguimiento durante el proceso de venta</li>
+    <li>Emitir documentos contractuales si decides contratarnos</li>
+  </ul>
+  <p>
+    No usamos tus datos para enviarte comunicaciones comerciales distintas a las relacionadas con tu
+    consulta, salvo que te suscribas expresamente al boletín. En ese caso, cada correo incluye un
+    enlace de baja.
+  </p>
+
+  <h2>3. Con quién los compartimos</h2>
+  <p>
+    No vendemos ni cedemos tus datos. Solo los procesan los proveedores de infraestructura que
+    necesitamos para operar (alojamiento del sitio, correo corporativo y herramienta de gestión
+    comercial), bajo acuerdos de tratamiento de datos. Algunos de estos proveedores están fuera del
+    Perú, por lo que puede existir un flujo transfronterizo de datos con garantías contractuales
+    equivalentes.
+  </p>
+
+  <h2>4. Cuánto tiempo los conservamos</h2>
+  <p>
+    Las consultas que no derivan en contratación se conservan hasta 24 meses. Si llegamos a trabajar
+    juntos, los datos asociados a la relación contractual se conservan durante el plazo que exige la
+    normativa tributaria y contable peruana.
+  </p>
+
+  <h2>5. Tus derechos</h2>
+  <p>
+    Puedes ejercer en cualquier momento tus derechos de acceso, rectificación, cancelación y
+    oposición (derechos ARCO), además de la revocación del consentimiento, escribiendo a
+    <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a>. Responderemos dentro de los plazos
+    legales. Si consideras que no hemos atendido tu solicitud correctamente, puedes reclamar ante la
+    Autoridad Nacional de Protección de Datos Personales del Ministerio de Justicia.
+  </p>
+
+  <h2>6. Seguridad</h2>
+  <p>
+    El sitio se sirve íntegramente por HTTPS. Aplicamos control de accesos por rol, cifrado en
+    tránsito y respaldos periódicos sobre los sistemas donde se almacenan estos datos.
+  </p>
+
+  <h2>7. Cambios en esta política</h2>
+  <p>
+    Si modificamos esta política, actualizaremos la fecha del encabezado. Los cambios sustanciales se
+    comunicarán por correo a quienes tengan una relación contractual vigente con nosotros.
+  </p>
+
+  <p class="note">
+    <strong>Nota del proyecto:</strong> este texto es una plantilla de trabajo. Antes de publicar,
+    debe revisarlo un asesor legal y ajustarse a los proveedores y flujos de datos reales de la
+    empresa.
+  </p>
+</LegalPage>

@@ -1,0 +1,322 @@
+---
+/**
+ * Testimonios. La guía pide nombre real, cargo, empresa y foto. No hay
+ * fotografías de los clientes y la propia guía prohíbe rellenar con stock, así
+ * que se usan avatares con iniciales y se ofrece lo que sí es verificable:
+ * contacto directo con los referentes.
+ *
+ * ⚠️ La satisfacción promedio se muestra en pantalla pero NO se emite como
+ * AggregateRating en el JSON-LD: marcar reseñas sin sistema verificable expone
+ * el dominio a una acción manual de Google por spam de datos estructurados.
+ */
+import { METRICS, BUSINESS } from '../consts';
+
+const testimonials = [
+  {
+    quote:
+      'Reemplazaron cuatro hojas de cálculo por un solo sistema. Hoy cerramos el mes en dos días en lugar de una semana y el equipo dejó de pelearse con la data.',
+    name: 'Claudia Meneses',
+    role: 'Gerente de Operaciones · Andina Distribución',
+    initials: 'CM',
+    stars: 5,
+  },
+  {
+    quote:
+      'La landing de trading que armaron triplicó nuestros registros. Entendieron el negocio, no solo el diseño: propusieron los tests que terminamos usando.',
+    name: 'Diego Ferrand',
+    role: 'Head of Growth · Vertex Markets',
+    initials: 'DF',
+    stars: 5,
+  },
+  {
+    quote:
+      'Lo que más valoro es la comunicación. Demo cada dos semanas, sin excusas y sin costos escondidos. Ya vamos por el tercer proyecto con ellos.',
+    name: 'Silvia Rojas',
+    role: 'Directora · Clínica MediTurno',
+    initials: 'SR',
+    stars: 5,
+  },
+];
+
+const logos = [
+  'ANDINA',
+  'VERTEX',
+  'MEDITURNO',
+  'FLEETONE',
+  'GRUPO SOLANO',
+  'TRADELAB',
+  'KASA STORE',
+  'NORDIA',
+];
+---
+
+<section class="clients section" id="clientes" aria-label="Testimonios de clientes">
+  <div class="container">
+    <div class="section-head section-head--center" data-reveal>
+      <p class="eyebrow">Clientes satisfechos</p>
+      <h2 class="section-title">Lo que dicen quienes ya trabajaron con nosotros</h2>
+      <p>
+        {METRICS.clients} empresas confían su operación digital a Kovenza. Estas son algunas de sus
+        evaluaciones posteriores al lanzamiento.
+      </p>
+    </div>
+
+    <div class="clients__score" data-reveal>
+      <div>
+        <strong>{METRICS.satisfaction}<small>/5</small></strong>
+        <span class="clients__stars" aria-hidden="true">★★★★★</span>
+        <p>Promedio de {METRICS.reviews} evaluaciones</p>
+      </div>
+      <div>
+        <strong>{METRICS.clients}</strong>
+        <p>Clientes atendidos desde {BUSINESS.foundingDate}</p>
+      </div>
+      <div>
+        <strong>{METRICS.retention}%</strong>
+        <p>Vuelve a contratarnos</p>
+      </div>
+    </div>
+
+    <div class="clients__grid">
+      {
+        testimonials.map((t, i) => (
+          <figure class="tst" data-reveal data-reveal-delay={i * 110}>
+            <span class="tst__mark" aria-hidden="true">”</span>
+            <div class="tst__stars" aria-label={`${t.stars} de 5 estrellas`}>
+              {Array.from({ length: t.stars }).map(() => (
+                <span aria-hidden="true">★</span>
+              ))}
+            </div>
+            <blockquote>{t.quote}</blockquote>
+            <figcaption>
+              <span class="tst__avatar" aria-hidden="true">{t.initials}</span>
+              <div>
+                <strong>{t.name}</strong>
+                <small>{t.role}</small>
+              </div>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+
+    <p class="clients__verify" data-reveal>
+      Los tres firman con nombre, cargo y empresa. Si estás evaluando contratarnos, te ponemos en
+      contacto directo con cualquiera de ellos para que preguntes lo que quieras.
+    </p>
+
+    <div class="marquee" aria-label="Clientes de Kovenza" data-reveal>
+      <div class="marquee__track">
+        {[...logos, ...logos].map((logo) => <span class="marquee__logo">{logo}</span>)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .clients__score {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    max-width: 760px;
+    margin: 0 auto 46px;
+    padding: 26px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper-soft);
+    text-align: center;
+  }
+
+  .clients__score > div + div {
+    border-left: 1px solid var(--line);
+  }
+
+  .clients__score strong {
+    display: block;
+    color: var(--ink);
+    font-family: 'Poppins', sans-serif;
+    font-size: 34px;
+    line-height: 1.1;
+  }
+
+  .clients__score strong small {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink-dim);
+  }
+
+  .clients__stars {
+    display: block;
+    color: var(--violet);
+    letter-spacing: 2px;
+    font-size: 15px;
+  }
+
+  .clients__verify {
+    max-width: 60ch;
+    margin: 30px auto 0;
+    text-align: center;
+    font-size: 14.2px;
+    color: var(--ink-dim);
+  }
+
+  .clients__score p {
+    margin-top: 4px;
+    font-size: 13.4px;
+  }
+
+  .clients__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 26px;
+  }
+
+  .tst {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 32px 28px 28px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    overflow: hidden;
+    transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  }
+
+  .tst:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow);
+  }
+
+  .tst__mark {
+    position: absolute;
+    right: 20px;
+    top: 4px;
+    color: var(--paper-tint);
+    font-family: 'Poppins', sans-serif;
+    font-size: 88px;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .tst__stars {
+    display: flex;
+    gap: 3px;
+    color: var(--violet);
+    font-size: 15px;
+    margin-bottom: 14px;
+  }
+
+  .tst blockquote {
+    position: relative;
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 15.2px;
+    line-height: 1.75;
+  }
+
+  .tst figcaption {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-top: auto;
+    padding-top: 22px;
+  }
+
+  .tst__avatar {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--indigo-800);
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    transition: background 0.35s var(--ease);
+  }
+
+  .tst:hover .tst__avatar {
+    background: var(--violet);
+  }
+
+  .tst figcaption strong {
+    display: block;
+    color: var(--ink);
+    font-family: 'Poppins', sans-serif;
+    font-size: 15px;
+  }
+
+  .tst figcaption small {
+    font-size: 12.8px;
+    color: var(--ink-dim);
+  }
+
+  /* Marquee de logos ------------------------------------------------------ */
+
+  .marquee {
+    margin-top: 56px;
+    padding-top: 34px;
+    border-top: 1px solid var(--line);
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  .marquee__track {
+    display: flex;
+    gap: 58px;
+    width: max-content;
+    animation: slide 34s linear infinite;
+  }
+
+  .marquee:hover .marquee__track {
+    animation-play-state: paused;
+  }
+
+  @keyframes slide {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .marquee__logo {
+    color: var(--ink-dim);
+    font-family: 'Poppins', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    opacity: 0.55;
+    transition: opacity 0.25s var(--ease), color 0.25s var(--ease);
+  }
+
+  .marquee__logo:hover {
+    opacity: 1;
+    color: var(--violet);
+  }
+
+  @media (max-width: 980px) {
+    .clients__grid {
+      grid-template-columns: 1fr;
+      max-width: 620px;
+      margin-inline: auto;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .clients__score {
+      grid-template-columns: 1fr;
+    }
+
+    .clients__score > div + div {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+      padding-top: 18px;
+    }
+  }
+</style>

@@ -1,0 +1,352 @@
+/* ==========================================================================
+   Kovenza — Propuesta 4 · Design tokens & base styles
+   Estilo tomado de la referencia: índigo profundo + acento violeta y azul,
+   topbar informativa, tarjetas blancas flotantes sobre fondo claro,
+   tipografía geométrica pesada y detalles de puntos/blobs decorativos.
+
+   Paleta de marca (los siete tonos de la referencia):
+     BC92CD · 844CAD · 5F3F96 · 3C2C59 · 0F153A · 195699 · 307EC0
+   ========================================================================== */
+
+:root {
+  /* Surfaces — índigo, del más oscuro al más claro */
+  --indigo-900: #0a0e2a; /* derivado, para los fondos más profundos */
+  --indigo-800: #0f153a; /* 5 de la paleta */
+  --indigo-700: #1b2350; /* puente entre el 5 y el 4 */
+  --indigo-600: #3c2c59; /* 4 de la paleta */
+
+  --paper: #ffffff;
+  --paper-soft: #f7f5fb;
+  --paper-tint: #f3edfa;
+
+  /* Brand — violeta */
+  --violet: #844cad; /* 2 de la paleta */
+  --violet-deep: #5f3f96; /* 3 de la paleta */
+  --violet-soft: #bc92cd; /* 1 de la paleta */
+  --violet-ghost: rgba(132, 76, 173, 0.12);
+
+  /* Brand — azul de apoyo, para gradientes y estados secundarios */
+  --blue: #307ec0; /* 7 de la paleta */
+  --blue-deep: #195699; /* 6 de la paleta */
+  --blue-ghost: rgba(48, 126, 192, 0.12);
+
+  /* Degradado de marca: recorre la paleta del violeta al azul */
+  --brand-gradient: linear-gradient(135deg, #844cad, #5f3f96 55%, #195699);
+
+  /* Text */
+  --ink: #0f153a;
+  --ink-soft: #4c5175;
+  --ink-dim: #7d81a0;
+  --on-dark: #ffffff;
+  --on-dark-soft: rgba(255, 255, 255, 0.74);
+  --on-dark-dim: rgba(255, 255, 255, 0.52);
+
+  /* Lines */
+  --line: #e8e5f1;
+  --line-strong: #d6d1e6;
+  --line-dark: rgba(255, 255, 255, 0.12);
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Shadow */
+  /* Sombras teñidas con el índigo de la paleta (15, 21, 58). */
+  --shadow-sm: 0 6px 18px rgba(15, 21, 58, 0.07);
+  --shadow: 0 18px 45px rgba(15, 21, 58, 0.12);
+  --shadow-lg: 0 30px 70px rgba(15, 21, 58, 0.18);
+
+  /* Layout */
+  --container: 1200px;
+  --gutter: 24px;
+  --header-h: 84px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 120px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  margin: 0;
+  color: var(--ink);
+  font-family: 'Poppins', 'Inter', 'Segoe UI', system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--violet);
+  color: #fff;
+}
+
+/* Foco visible y consistente para navegación por teclado. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 200;
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  background: var(--violet);
+  color: #fff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  transition: top 0.2s var(--ease);
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+/* --------------------------------------------------------------------------
+   Layout helpers
+   -------------------------------------------------------------------------- */
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: clamp(64px, 8vw, 110px);
+  position: relative;
+}
+
+.section--tint {
+  background: var(--paper-soft);
+}
+
+.section--dark {
+  background: var(--indigo-800);
+  color: var(--on-dark-soft);
+}
+
+.section--dark h2,
+.section--dark h3,
+.section--dark h4 {
+  color: var(--on-dark);
+}
+
+/* --------------------------------------------------------------------------
+   Section heading
+   -------------------------------------------------------------------------- */
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  color: var(--violet);
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 26px;
+  height: 2px;
+  background: var(--violet);
+}
+
+.section-title {
+  font-size: clamp(29px, 4vw, 44px);
+  max-width: 20ch;
+}
+
+.section-head {
+  max-width: 620px;
+  margin-bottom: 52px;
+}
+
+.section-head--center {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.section-head--center .eyebrow::before {
+  display: none;
+}
+
+.section-head--center .section-title {
+  max-width: none;
+}
+
+.section-head p {
+  margin-top: 16px;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 30px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: transform 0.25s var(--ease), background 0.25s var(--ease),
+    color 0.25s var(--ease), border-color 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+
+.btn:hover {
+  transform: translateY(-3px);
+}
+
+.btn--primary {
+  background: var(--violet);
+  color: #fff;
+  box-shadow: 0 12px 28px rgba(132, 76, 173, 0.34);
+}
+
+.btn--primary:hover {
+  background: var(--violet-deep);
+}
+
+.btn--ghost {
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #fff;
+}
+
+.btn--ghost:hover {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.btn--outline {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.btn--outline:hover {
+  border-color: var(--violet);
+  color: var(--violet);
+}
+
+.btn__arrow {
+  font-size: 13px;
+  letter-spacing: -0.15em;
+}
+
+/* --------------------------------------------------------------------------
+   Decoration
+   -------------------------------------------------------------------------- */
+
+.dots {
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  background-image: radial-gradient(var(--violet) 1.7px, transparent 1.8px);
+  background-size: 16px 16px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Reveal on scroll
+   -------------------------------------------------------------------------- */
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}

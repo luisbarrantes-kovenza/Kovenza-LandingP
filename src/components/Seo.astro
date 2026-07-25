@@ -1,0 +1,251 @@
+---
+/**
+ * Todo el <head> orientado a SEO en un solo lugar: canónica, robots, Open Graph,
+ * Twitter Card y datos estructurados (JSON-LD).
+ */
+import { SITE, SITE_URL, BUSINESS, SOCIALS } from '../consts';
+import { services } from '../data/services';
+import { projects } from '../data/projects';
+import { faqs } from '../data/faqs';
+import { benefits } from '../data/maintenance';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  /** Ponlo en true en páginas de gracias o duplicados que no deben indexarse. */
+  noindex?: boolean;
+  /** Solo la portada emite ItemList y FAQPage; las legales no. */
+  richData?: boolean;
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  image = SITE.ogImage,
+  noindex = false,
+  richData = false,
+} = Astro.props;
+
+// Canónica absoluta y sin query params: evita que Google indexe la misma página
+// bajo /?utm_source=... como si fuera contenido distinto. Criterio de barra
+// final: la portada la conserva, las rutas internas no. Lo importante es que sea
+// consistente en todo el sitio y coincida con lo que sirve el hosting.
+const path = Astro.url.pathname;
+const canonical = new URL(
+  path === '/' ? '/' : path.replace(/\/$/, ''),
+  SITE_URL
+).href;
+const ogImageUrl = new URL(image, SITE_URL).href;
+const ogImageType = image.endsWith('.png') ? 'image/png' : 'image/jpeg';
+
+const robots = noindex
+  ? 'noindex, nofollow'
+  : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
+
+const areaServed = BUSINESS.areaServed.map((name) => ({ '@type': 'Country', name }));
+
+const organization = {
+  '@type': ['Organization', 'ProfessionalService'],
+  '@id': `${SITE_URL}/#organization`,
+  name: SITE.name,
+  legalName: BUSINESS.legalName,
+  url: SITE_URL,
+  description: SITE.description,
+  email: BUSINESS.email,
+  telephone: BUSINESS.phone,
+  foundingDate: BUSINESS.foundingDate,
+  taxID: BUSINESS.taxId,
+  vatID: BUSINESS.taxId,
+  image: ogImageUrl,
+  logo: {
+    '@type': 'ImageObject',
+    '@id': `${SITE_URL}/#logo`,
+    url: new URL('/favicon.svg', SITE_URL).href,
+    contentUrl: new URL('/favicon.svg', SITE_URL).href,
+    caption: SITE.name,
+  },
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: BUSINESS.address.street,
+    addressLocality: BUSINESS.address.district,
+    addressRegion: BUSINESS.address.region,
+    postalCode: BUSINESS.address.postalCode,
+    addressCountry: BUSINESS.address.countryCode,
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: BUSINESS.geo.lat,
+    longitude: BUSINESS.geo.lng,
+  },
+  openingHours: BUSINESS.openingHours,
+  areaServed,
+  priceRange: '$$',
+  knowsLanguage: ['es', 'en'],
+  sameAs: SOCIALS.map((social) => social.url),
+  contactPoint: [
+    {
+      '@type': 'ContactPoint',
+      contactType: 'sales',
+      telephone: BUSINESS.phone,
+      email: BUSINESS.email,
+      areaServed: 'PE',
+      availableLanguage: ['Spanish', 'English'],
+    },
+  ],
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Servicios de desarrollo y mantenimiento de software',
+    itemListElement: [
+      ...services.map((service) => ({
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: service.title,
+          description: service.text,
+          provider: { '@id': `${SITE_URL}/#organization` },
+          areaServed,
+        },
+      })),
+      // La guía pide que el portal y cada beneficio de mantenimiento estén en el
+      // catálogo: son servicios visibles en la página, no relleno de schema.
+      {
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: 'Portal de seguimiento de proyecto',
+          description:
+            'Acceso del cliente al avance del proyecto en tiempo real: progreso por módulo, tablero de tareas, demos, reportes y documentos.',
+          provider: { '@id': `${SITE_URL}/#organization` },
+          areaServed,
+        },
+      },
+      ...benefits.map((benefit) => ({
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: `${benefit.title} — soporte y mantenimiento`,
+          description: benefit.bullets.join('. '),
+          provider: { '@id': `${SITE_URL}/#organization` },
+          areaServed,
+        },
+      })),
+    ],
+  },
+};
+
+/*
+ * ⚠️ Deliberadamente NO se emite AggregateRating / Review.
+ * La página muestra una satisfacción promedio y testimonios, pero marcar reseñas
+ * que no provienen de un sistema verificable viola las políticas de spam de datos
+ * estructurados de Google y expone el dominio a una acción manual.
+ * Cuando existan reseñas reales y verificables, añade aquí el bloque Review.
+ */
+
+const graph: Record<string, unknown>[] = [
+  organization,
+  {
+    '@type': 'WebSite',
+    '@id': `${SITE_URL}/#website`,
+    url: SITE_URL,
+    name: SITE.name,
+    description: SITE.description,
+    inLanguage: SITE.lang,
+    publisher: { '@id': `${SITE_URL}/#organization` },
+  },
+  {
+    '@type': 'WebPage',
+    '@id': `${canonical}#webpage`,
+    url: canonical,
+    name: title,
+    description,
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    about: { '@id': `${SITE_URL}/#organization` },
+    inLanguage: SITE.lang,
+    primaryImageOfPage: {
+      '@type': 'ImageObject',
+      url: ogImageUrl,
+      width: 1200,
+      height: 630,
+    },
+  },
+];
+
+if (richData) {
+  graph.push(
+    {
+      // Portafolio: describe cada caso como obra propia de la agencia.
+      '@type': 'ItemList',
+      '@id': `${canonical}#portafolio`,
+      name: 'Proyectos realizados por Kovenza',
+      itemListOrder: 'https://schema.org/ItemListOrderDescending',
+      numberOfItems: projects.length,
+      itemListElement: projects.map((project, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        item: {
+          '@type': 'CreativeWork',
+          '@id': `${canonical}#proyecto-${project.slug}`,
+          name: project.name,
+          description: project.tagline,
+          url: `${canonical}#proyecto-${project.slug}`,
+          dateCreated: project.year,
+          inLanguage: SITE.lang,
+          creator: { '@id': `${SITE_URL}/#organization` },
+          about: project.category,
+          keywords: project.stack.join(', '),
+        },
+      })),
+    },
+    {
+      // Solo válido porque estas preguntas se renderizan visibles en la sección FAQ.
+      '@type': 'FAQPage',
+      '@id': `${canonical}#faqpage`,
+      inLanguage: SITE.lang,
+      isPartOf: { '@id': `${canonical}#webpage` },
+      mainEntity: faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.q,
+        acceptedAnswer: { '@type': 'Answer', text: faq.a },
+      })),
+    }
+  );
+}
+
+const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
+
+// Escapamos "<" para que ningún texto pueda cerrar el <script> antes de tiempo.
+const jsonLdString = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="robots" content={robots} />
+<meta name="googlebot" content={robots} />
+<link rel="canonical" href={canonical} />
+
+<meta name="theme-color" content={SITE.themeColor} />
+<meta name="author" content={BUSINESS.legalName} />
+
+{/* Open Graph — cómo se ve el enlace en WhatsApp, LinkedIn, Facebook */}
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:locale" content={SITE.locale} />
+<meta property="og:url" content={canonical} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:secure_url" content={ogImageUrl} />
+<meta property="og:image:type" content={ogImageType} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={SITE.ogImageAlt} />
+
+{/* Twitter / X */}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+<meta name="twitter:image:alt" content={SITE.ogImageAlt} />
+
+<script type="application/ld+json" set:html={jsonLdString} is:inline />

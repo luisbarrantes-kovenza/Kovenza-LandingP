@@ -1,0 +1,71 @@
+---
+import '../styles/fonts.css';
+import '../styles/global.css';
+import Seo from '../components/Seo.astro';
+import { SITE } from '../consts';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  richData?: boolean;
+}
+
+const { title, description, noindex, richData } = Astro.props;
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+
+    <Seo title={title} description={description} noindex={noindex} richData={richData} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!--
+      Fuentes autoalojadas (public/fonts). Evitan el request bloqueante al CDN de
+      Google y la transferencia de IPs a un tercero. Solo se precargan las dos que
+      pinta el hero; el resto llega por unicode-range cuando hace falta.
+    -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/poppins-800-latin.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/inter-400-latin.woff2"
+      crossorigin
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+
+    <slot />
+
+    <script>
+      // Reveal-on-scroll para bloques marcados con data-reveal.
+      const items = document.querySelectorAll('[data-reveal]');
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target as HTMLElement;
+            const delay = Number(el.dataset.revealDelay ?? 0);
+            setTimeout(() => el.classList.add('is-visible'), delay);
+            observer.unobserve(el);
+          });
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -60px' }
+      );
+      items.forEach((el) => observer.observe(el));
+    </script>
+  </body>
+</html>

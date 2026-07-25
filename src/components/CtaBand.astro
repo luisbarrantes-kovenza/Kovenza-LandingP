@@ -1,0 +1,196 @@
+---
+const points = [
+  'Auditoría técnica gratuita de tu sitio o sistema actual',
+  'Propuesta con alcance, plazos y precio cerrado en 72 horas',
+];
+---
+
+<section class="band" aria-label="Diagnóstico gratuito">
+  <div class="band__bg" aria-hidden="true">
+    <span class="band__grid"></span>
+  </div>
+
+  <div class="container band__inner">
+    <div class="band__copy" data-reveal>
+      <h2>Un buen software<br />sostiene el crecimiento.</h2>
+      <p>
+        Antes de escribir una línea de código mapeamos tu proceso, definimos métricas de éxito y
+        acordamos un alcance realista. Así el proyecto se entrega cuando dijimos y cuesta lo que
+        dijimos.
+      </p>
+      <ul class="band__points">
+        {
+          points.map((p) => (
+            <li>
+              <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path
+                  d="M4 10.5l4 4 8-9"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              {p}
+            </li>
+          ))
+        }
+      </ul>
+      <a class="btn btn--primary" href="#contacto">
+        Agendar diagnóstico <span class="btn__arrow" aria-hidden="true">»</span>
+      </a>
+    </div>
+
+    <div class="band__play" data-reveal data-reveal-delay="140">
+      <a class="play" href="#proyectos" aria-label="Ver cómo trabajamos">
+        <span class="play__ring"></span>
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+          <path d="M9 6.5 18 12l-9 5.5z" fill="currentColor" />
+        </svg>
+      </a>
+      <p>Mira cómo llevamos<br />una idea a producción</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .band {
+    position: relative;
+    padding-block: clamp(72px, 9vw, 118px);
+    background: var(--indigo-900);
+    color: var(--on-dark-soft);
+    overflow: hidden;
+  }
+
+  .band__bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .band__bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(700px 400px at 78% 40%, rgba(132, 76, 173, 0.22), transparent 62%),
+      linear-gradient(90deg, rgba(7, 28, 51, 0.98) 30%, rgba(7, 28, 51, 0.7) 100%);
+  }
+
+  .band__grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(circle at 60% 50%, #000, transparent 78%);
+  }
+
+  .band__inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: 48px;
+  }
+
+  .band__copy h2 {
+    color: #fff;
+    font-size: clamp(30px, 4.2vw, 46px);
+  }
+
+  .band__copy > p {
+    max-width: 54ch;
+    margin-top: 20px;
+  }
+
+  .band__points {
+    display: grid;
+    gap: 11px;
+    margin: 24px 0 32px;
+  }
+
+  .band__points li {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    color: #fff;
+    font-size: 15px;
+  }
+
+  .band__points svg {
+    flex: none;
+    margin-top: 5px;
+    color: var(--violet-soft);
+  }
+
+  .band__play {
+    display: grid;
+    justify-items: center;
+    gap: 20px;
+    text-align: center;
+  }
+
+  .play {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    color: #fff;
+    transition: background 0.3s var(--ease), border-color 0.3s var(--ease),
+      transform 0.3s var(--ease);
+  }
+
+  .play:hover {
+    background: var(--violet);
+    border-color: var(--violet);
+    transform: scale(1.06);
+  }
+
+  .play__ring {
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    animation: pulse 2.6s var(--ease) infinite;
+  }
+
+  @keyframes pulse {
+    0% {
+      transform: scale(0.86);
+      opacity: 0.9;
+    }
+    70% {
+      transform: scale(1.18);
+      opacity: 0;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .band__play p {
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 860px) {
+    .band__inner {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+
+    .band__play {
+      justify-items: flex-start;
+      text-align: left;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+    }
+  }
+</style>

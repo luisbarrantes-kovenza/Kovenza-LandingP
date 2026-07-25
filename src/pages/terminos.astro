@@ -1,0 +1,96 @@
+---
+import LegalPage from '../layouts/LegalPage.astro';
+import { BUSINESS } from '../consts';
+---
+
+<LegalPage
+  title="Términos de Servicio | Kovenza"
+  description="Condiciones de uso del sitio de Kovenza y marco general de contratación de servicios de desarrollo de software: alcance, pagos por hitos, propiedad del código y garantía."
+  heading="Términos de Servicio"
+  updated="24 de julio de 2026"
+>
+  <p>
+    Estos términos regulan el uso del sitio web de <strong>{BUSINESS.legalName}</strong> (RUC
+    {BUSINESS.taxId}) y describen el marco general bajo el que prestamos nuestros servicios. Las
+    condiciones específicas de cada proyecto se fijan en el contrato firmado entre las partes, que
+    prevalece sobre este documento.
+  </p>
+
+  <h2>1. Uso del sitio</h2>
+  <p>
+    El contenido de este sitio es informativo. Los precios, plazos y métricas publicados son
+    referenciales y no constituyen una oferta contractual: la oferta vinculante es la propuesta
+    escrita que emitimos tras la fase de descubrimiento.
+  </p>
+
+  <h2>2. Propuesta y alcance</h2>
+  <p>
+    Toda contratación parte de una propuesta que detalla el alcance funcional, los entregables, los
+    hitos, el plazo y el precio. Lo que no está en el alcance no está contratado. Los cambios que
+    alteren el alcance de forma significativa se cotizan por separado y requieren tu aprobación
+    escrita antes de ejecutarse.
+  </p>
+
+  <h2>3. Pagos</h2>
+  <ul>
+    <li>Los pagos se realizan por hitos entregables, nunca la totalidad por adelantado.</li>
+    <li>El esquema habitual es 30% al firmar, 40% en hitos intermedios y 30% contra entrega final aprobada.</li>
+    <li>Emitimos factura electrónica por cada hito.</li>
+    <li>El retraso en un pago suspende el avance del proyecto y desplaza el cronograma en la misma medida.</li>
+  </ul>
+
+  <h2>4. Responsabilidades del cliente</h2>
+  <ul>
+    <li>Designar a una persona con capacidad de aprobar decisiones sobre el proyecto.</li>
+    <li>Entregar a tiempo los contenidos, accesos y credenciales de terceros que el proyecto requiera.</li>
+    <li>Revisar y observar cada entregable dentro del plazo acordado; pasado ese plazo se considera aprobado.</li>
+  </ul>
+
+  <h2>5. Propiedad intelectual</h2>
+  <p>
+    Al pago del último hito, la propiedad del código fuente desarrollado a medida, el diseño y la
+    documentación se transfiere íntegramente al cliente. El repositorio queda a su nombre desde el
+    inicio del proyecto. Quedan excluidos los componentes de terceros y las librerías de código
+    abierto, que se rigen por sus propias licencias, así como las herramientas internas de uso
+    general de Kovenza, sobre las que el cliente recibe una licencia de uso perpetua e irrevocable.
+  </p>
+
+  <h2>6. Garantía</h2>
+  <p>
+    Todo proyecto incluye <strong>30 días de soporte correctivo sin costo</strong> desde la puesta en
+    producción: corregimos sin cargo cualquier defecto atribuible al desarrollo entregado. La
+    garantía no cubre fallas causadas por modificaciones de terceros, cambios de infraestructura
+    ajenos a nosotros, ni nuevas funcionalidades no contempladas en el alcance.
+  </p>
+
+  <h2>7. Confidencialidad</h2>
+  <p>
+    Tratamos como confidencial toda la información del cliente a la que accedamos. Firmamos acuerdo
+    de confidencialidad (NDA) desde la primera reunión, a solicitud y sin costo.
+  </p>
+
+  <h2>8. Cancelación</h2>
+  <p>
+    Cualquiera de las partes puede terminar el contrato con aviso escrito de 15 días. En ese caso se
+    liquidan los hitos completados y el trabajo en curso proporcional, y entregamos el código y la
+    documentación existentes a la fecha. No retenemos entregables ya pagados.
+  </p>
+
+  <h2>9. Limitación de responsabilidad</h2>
+  <p>
+    Nuestra responsabilidad total frente al cliente se limita al monto efectivamente pagado por el
+    proyecto. No respondemos por lucro cesante ni por daños indirectos derivados del uso del
+    software.
+  </p>
+
+  <h2>10. Ley aplicable</h2>
+  <p>
+    Estos términos se rigen por la legislación peruana. Cualquier controversia se somete a la
+    jurisdicción de los jueces y tribunales de Lima, Perú.
+  </p>
+
+  <p class="note">
+    <strong>Nota del proyecto:</strong> este texto es una plantilla de trabajo. Antes de publicar,
+    debe revisarlo un asesor legal y alinearse con el modelo de contrato real de la empresa.
+  </p>
+</LegalPage>

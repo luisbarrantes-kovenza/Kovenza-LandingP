@@ -1,0 +1,138 @@
+---
+/**
+ * Orden de secciones tomado de la guía de contenido (sección K):
+ * hero → logos → servicios → métricas → casos → proceso → portal del cliente →
+ * testimonios → mantenimiento → equipo/stack → FAQ → CTA final y legales.
+ */
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import ClientLogos from '../components/ClientLogos.astro';
+import Highlights from '../components/Highlights.astro';
+import About from '../components/About.astro';
+import Services from '../components/Services.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Projects from '../components/Projects.astro';
+import Gallery from '../components/Gallery.astro';
+import Process from '../components/Process.astro';
+import Portal from '../components/Portal.astro';
+import Clients from '../components/Clients.astro';
+import Maintenance from '../components/Maintenance.astro';
+import Team from '../components/Team.astro';
+import Guarantees from '../components/Guarantees.astro';
+import Faq from '../components/Faq.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout richData>
+  <Header />
+  <main id="contenido">
+    <Hero />
+    <ClientLogos />
+    <Highlights />
+    <About />
+    <Services />
+    <CtaBand />
+    <Projects />
+    <Gallery />
+    <Process />
+    <Portal />
+    <Clients />
+    <Maintenance />
+    <Team />
+    <Guarantees />
+    <Faq />
+    <Contact />
+  </main>
+  <Footer />
+
+  <a class="whatsapp" href="https://wa.me/51987654321" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+      <path
+        d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2m0 2a8 8 0 1 1-4.1 14.9l-.3-.2-2.6.7.7-2.5-.2-.3A8 8 0 0 1 12 4m-3.3 4.2c-.2 0-.5.1-.7.3-.3.3-.9.9-.9 2.1s.9 2.4 1.1 2.6c.1.2 1.8 2.8 4.4 3.8 2.2.9 2.6.7 3.1.6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.6-.4-1.6-.8c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.6.1-.3-.1-1.2-.5-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.5l.4-.5.3-.5v-.5l-.7-1.7c-.2-.4-.4-.4-.6-.4z"
+        fill="currentColor"></path>
+    </svg>
+  </a>
+
+  <button class="to-top" id="toTop" aria-label="Volver arriba">↑</button>
+</Layout>
+
+<style>
+  .whatsapp {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: #25d366;
+    color: #fff;
+    box-shadow: 0 14px 30px rgba(37, 211, 102, 0.4);
+    transition: transform 0.25s var(--ease);
+  }
+
+  .whatsapp:hover {
+    transform: scale(1.08);
+  }
+
+  .to-top {
+    position: fixed;
+    right: 22px;
+    bottom: 86px;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--indigo-800);
+    color: #fff;
+    font-size: 18px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: opacity 0.3s var(--ease), transform 0.3s var(--ease),
+      visibility 0.3s var(--ease), background 0.25s var(--ease);
+  }
+
+  .to-top[data-visible='true'] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .to-top:hover {
+    background: var(--violet);
+  }
+
+  @media (max-width: 560px) {
+    .whatsapp {
+      width: 48px;
+      height: 48px;
+      right: 16px;
+      bottom: 16px;
+    }
+
+    .to-top {
+      right: 16px;
+      bottom: 74px;
+    }
+  }
+</style>
+
+<script>
+  const toTop = document.getElementById('toTop');
+
+  const sync = () => {
+    if (toTop) toTop.dataset.visible = String(window.scrollY > 600);
+  };
+
+  window.addEventListener('scroll', sync, { passive: true });
+  sync();
+
+  toTop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+</script>

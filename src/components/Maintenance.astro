@@ -1,0 +1,162 @@
+---
+/**
+ * Soporte y mantenimiento (sección J de la guía de contenido).
+ *
+ * Sin tabla de planes ni precios por decisión del cliente: la sección comunica
+ * el alcance del servicio y el cierre lo hace el formulario de contacto.
+ */
+import { benefits } from '../data/maintenance';
+import { METRICS } from '../consts';
+---
+
+<section
+  class="maint section section--tint"
+  id="mantenimiento"
+  aria-label="Soporte y mantenimiento"
+>
+  <div class="container">
+    <div class="section-head section-head--center" data-reveal>
+      <p class="eyebrow">Soporte y mantenimiento</p>
+      <h2 class="section-title">Mantenemos tu software siempre en su mejor versión</h2>
+      <p>
+        Soporte y mantenimiento continuo para que tu sistema funcione hoy y siempre.
+        <strong>{METRICS.uptime} de uptime</strong> promedio en los sistemas que tuvimos bajo plan durante
+        2025.
+      </p>
+    </div>
+
+    <h3 class="maint__subtitle" data-reveal>Beneficios que impulsan tu negocio</h3>
+
+    <ul class="maint__grid">
+      {
+        benefits.map((benefit, i) => (
+          <li class="ben" data-reveal data-reveal-delay={(i % 3) * 100}>
+            <span class="ben__icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" width="26" height="26">
+                <path
+                  d={benefit.icon}
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <h4>{benefit.title}</h4>
+            <ul>
+              {benefit.bullets.map((b) => (
+                <li>
+                  <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
+                    <path
+                      d="M4 10.5l4 4 8-9"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  {b}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="maint__close" data-reveal>Estabilidad hoy. Crecimiento siempre.</p>
+  </div>
+</section>
+
+<style>
+  .maint__subtitle {
+    margin-bottom: 28px;
+    text-align: center;
+    font-size: clamp(20px, 2.6vw, 26px);
+  }
+
+  .maint__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .ben {
+    padding: 28px 26px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  }
+
+  .ben:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow);
+  }
+
+  .ben__icon {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    margin-bottom: 18px;
+    border-radius: 50%;
+    background: var(--paper-tint);
+    color: var(--violet);
+    transition: background 0.35s var(--ease), color 0.35s var(--ease);
+  }
+
+  .ben:hover .ben__icon {
+    background: var(--violet);
+    color: #fff;
+  }
+
+  .ben h4 {
+    font-size: 16.5px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .ben ul {
+    display: grid;
+    gap: 10px;
+  }
+
+  .ben ul li {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 13.8px;
+    line-height: 1.6;
+  }
+
+  .ben ul svg {
+    flex: none;
+    margin-top: 4px;
+    color: var(--indigo-600);
+  }
+
+  .maint__close {
+    margin-top: 42px;
+    text-align: center;
+    color: var(--ink);
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(17px, 2vw, 20px);
+    font-weight: 600;
+  }
+
+  @media (max-width: 980px) {
+    .maint__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .maint__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,117 @@
+---
+/**
+ * Prueba social inmediata, justo debajo del hero. La guía de contenido la coloca
+ * en segundo lugar por una razón: es lo primero que reduce la sensación de riesgo.
+ *
+ * ⚠️ Solo deben aparecer clientes reales y con permiso de uso de marca. Los logos
+ * son wordmarks tipográficos (no imágenes) para no cargar peso ni provocar CLS.
+ */
+import { METRICS } from '../consts';
+
+const clients = [
+  { name: 'ANDINA', sector: 'Distribución' },
+  { name: 'VERTEX', sector: 'Trading' },
+  { name: 'MEDITURNO', sector: 'Salud' },
+  { name: 'FLEETONE', sector: 'Logística' },
+  { name: 'GRUPO SOLANO', sector: 'Holding' },
+  { name: 'BLACKTRACK', sector: 'Fintech' },
+  { name: 'KASA STORE', sector: 'Retail' },
+  { name: 'TRADELAB', sector: 'Educación' },
+];
+---
+
+<section class="logos" id="confianza" aria-label="Clientes que confían en Kovenza">
+  <div class="container">
+    <p class="logos__intro" data-reveal>
+      <strong>{METRICS.clients} empresas</strong> ya trabajan con nosotros — de pymes en crecimiento a
+      holdings con cuatro unidades de negocio
+    </p>
+
+    <ul class="logos__grid" data-reveal data-reveal-delay="90">
+      {
+        clients.map((client) => (
+          <li>
+            <span class="logos__name">{client.name}</span>
+            <span class="logos__sector">{client.sector}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .logos {
+    padding-block: clamp(34px, 4vw, 48px);
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .logos__intro {
+    text-align: center;
+    color: var(--ink-dim);
+    font-size: 14.4px;
+    margin-bottom: 26px;
+  }
+
+  .logos__intro strong {
+    color: var(--ink);
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+  }
+
+  .logos__grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 14px;
+  }
+
+  .logos__grid li {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    padding: 10px 6px;
+    border-radius: var(--radius-sm);
+    text-align: center;
+    transition: background 0.25s var(--ease);
+  }
+
+  .logos__grid li:hover {
+    background: var(--paper-soft);
+  }
+
+  .logos__name {
+    color: var(--indigo-800);
+    font-family: 'Poppins', sans-serif;
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    opacity: 0.62;
+    transition: opacity 0.25s var(--ease), color 0.25s var(--ease);
+  }
+
+  .logos__grid li:hover .logos__name {
+    opacity: 1;
+    color: var(--violet);
+  }
+
+  .logos__sector {
+    color: var(--ink-dim);
+    font-size: 10.8px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 1080px) {
+    .logos__grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .logos__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

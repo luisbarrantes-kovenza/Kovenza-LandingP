@@ -1,0 +1,132 @@
+---
+/**
+ * Lockup de marca: monograma K sobre placa índigo + "KOVENZA" y el descriptor
+ * "Desarrollo de software", tal como la guía de identidad.
+ *
+ * `variant`:
+ *   - "light": para fondos claros (header). Texto en índigo.
+ *   - "dark":  para fondos oscuros (footer). Texto en blanco y placa con el
+ *              degradado de marca, que sobre índigo destaca más que la placa plana.
+ *
+ * `compact` oculta el descriptor cuando el espacio no da (menús móviles).
+ */
+interface Props {
+  variant?: 'light' | 'dark';
+  compact?: boolean;
+}
+
+const { variant = 'light', compact = false } = Astro.props;
+---
+
+<span class:list={['logo', `logo--${variant}`, compact && 'logo--compact']}>
+  <span class="logo__mark" aria-hidden="true">
+    <svg viewBox="0 0 48 48" width="42" height="42">
+      <defs>
+        <linearGradient id="kovenza-plate" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#844cad"></stop>
+          <stop offset="0.55" stop-color="#5f3f96"></stop>
+          <stop offset="1" stop-color="#195699"></stop>
+        </linearGradient>
+      </defs>
+      <rect class="logo__plate" width="48" height="48" rx="11"></rect>
+      {/* K geométrica maciza: legible incluso a 24 px */}
+      <path class="logo__k" d="M14 11h7v11.6L32.4 11h9L28.7 24.4 41.6 37h-9.2L21 25.8V37h-7z"></path>
+    </svg>
+  </span>
+
+  <span class="logo__type">
+    <span class="logo__word">KOVENZA</span>
+    <span class="logo__tag">Desarrollo de software</span>
+  </span>
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .logo__mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+
+  .logo__mark svg {
+    display: block;
+  }
+
+  .logo__type {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+
+  .logo__word {
+    font-family: 'Poppins', sans-serif;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+  }
+
+  /* Descriptor con el tracking amplio de la identidad. */
+  .logo__tag {
+    margin-top: 4px;
+    font-size: 8.6px;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+
+  .logo--compact .logo__tag {
+    display: none;
+  }
+
+  /* ------------------------------------------------- variante clara --- */
+
+  .logo--light .logo__plate {
+    fill: var(--indigo-800);
+  }
+
+  .logo--light .logo__k {
+    fill: var(--violet-soft);
+  }
+
+  .logo--light .logo__word {
+    color: var(--ink);
+  }
+
+  .logo--light .logo__tag {
+    color: var(--violet);
+  }
+
+  /* ------------------------------------------------ variante oscura --- */
+
+  .logo--dark .logo__plate {
+    fill: url(#kovenza-plate);
+  }
+
+  .logo--dark .logo__k {
+    fill: #fff;
+  }
+
+  .logo--dark .logo__word {
+    color: #fff;
+  }
+
+  .logo--dark .logo__tag {
+    color: var(--violet-soft);
+  }
+
+  @media (max-width: 420px) {
+    .logo__word {
+      font-size: 20px;
+    }
+
+    .logo__tag {
+      font-size: 7.8px;
+      letter-spacing: 0.24em;
+    }
+  }
+</style>

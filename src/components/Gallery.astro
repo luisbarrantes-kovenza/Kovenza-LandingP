@@ -1,0 +1,1151 @@
+---
+/**
+ * Galería de proyectos — slider infinito en arco (efecto túnel) + modal con el
+ * caso de estudio completo: Problema → Solución → Resultado, tiempo real de
+ * desarrollo, equipo, funcionalidades y stack.
+ *
+ * Los datos salen de src/data/projects.ts, la misma fuente que alimenta la
+ * grilla de casos y el ItemList del JSON-LD.
+ */
+import { projects } from '../data/projects';
+
+// Tres copias para que la cinta cubra pantallas anchas sin huecos.
+const REPEATS = 3;
+const cards = Array.from({ length: REPEATS }, (_, r) =>
+  projects.map((p, i) => ({ project: p, clone: r > 0, key: `${r}-${i}` }))
+).flat();
+
+const initials = (name: string) =>
+  name
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+const perks = [
+  {
+    title: 'Del brief a producción',
+    text: 'Cada proyecto de la galería salió a producción con usuarios reales, no se quedó en maqueta.',
+  },
+  {
+    title: 'Alcance y plazo cerrados',
+    text: 'Los tiempos que ves son los reales de desarrollo, medidos desde el kickoff hasta el lanzamiento.',
+  },
+  {
+    title: 'Soporte después del launch',
+    text: 'Seguimos monitoreando, corrigiendo y evolucionando el producto con planes de soporte mensual.',
+  },
+];
+---
+
+<section class="gallery" id="galeria" aria-label="Galería de proyectos">
+  <div class="gallery__glow" aria-hidden="true"></div>
+
+  <div class="container gallery__head" data-reveal>
+    <h2>Galería de proyectos<br />que ya están en producción</h2>
+    <p>
+      Explora lo que construimos para cada industria. Haz clic en cualquier tarjeta para ver el caso
+      completo: problema, solución, resultado, pantallas y tiempo real de desarrollo.
+    </p>
+    <a class="gallery__cta" href="#contacto">
+      Quiero un proyecto así <span aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <div class="stage" id="galleryStage">
+    <div class="track" id="galleryTrack">
+      {
+        cards.map(({ project, clone, key }) => (
+          <button
+            class="gcard"
+            data-key={key}
+            data-id={project.slug}
+            type="button"
+            style={`--accent:${project.accent}`}
+            aria-hidden={clone ? 'true' : undefined}
+            tabindex={clone ? -1 : 0}
+            aria-label={`Ver detalle del proyecto ${project.name}`}
+          >
+            <span class="gcard__media">
+              {project.cover ? (
+                <img src={project.cover} alt="" loading="lazy" decoding="async" width="1440" height="742" />
+              ) : (
+                <span class="gcard__ph" aria-hidden="true">
+                  <span class="gcard__initials">{initials(project.name)}</span>
+                </span>
+              )}
+              <span class="gcard__halftone" aria-hidden="true" />
+              <span class="gcard__shine" aria-hidden="true" />
+            </span>
+            <span class="gcard__foot">
+              <span class="gcard__cat">{project.category}</span>
+              <span class="gcard__name">{project.name}</span>
+            </span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="container">
+    <p class="gallery__hint">
+      <span aria-hidden="true">↔</span> Arrastra para recorrer la galería · haz clic para ver el detalle
+    </p>
+
+    <ul class="gallery__perks">
+      {
+        perks.map((perk, i) => (
+          <li data-reveal data-reveal-delay={i * 100}>
+            <h3>{perk.title}</h3>
+            <p>{perk.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<!-- Modal de detalle -->
+<div class="modal" id="prjModal" data-open="false">
+  <div class="modal__backdrop" data-close></div>
+
+  <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal__close" id="modalClose" data-close aria-label="Cerrar detalle">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+    </button>
+
+    <div class="modal__body">
+      <div class="modal__media">
+        <div class="viewer" id="modalViewer"></div>
+        <div class="thumbs" id="modalThumbs"></div>
+      </div>
+
+      <div class="modal__info">
+        <p class="modal__cat" id="modalCat"></p>
+        <h3 id="modalTitle"></h3>
+        <p class="modal__tagline" id="modalTagline"></p>
+
+        <div class="modal__results" id="modalResults"></div>
+
+        <div class="modal__case" id="modalCase"></div>
+
+        <dl class="modal__meta" id="modalMeta"></dl>
+
+        <div class="modal__block">
+          <h4>Qué incluye</h4>
+          <ul class="modal__features" id="modalFeatures"></ul>
+        </div>
+
+        <div class="modal__block">
+          <h4>Tecnologías</h4>
+          <ul class="modal__stack" id="modalStack"></ul>
+        </div>
+
+        <a class="btn btn--primary modal__action" href="#contacto" data-close>
+          Quiero algo parecido <span class="btn__arrow" aria-hidden="true">»</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="galleryData" is:inline set:html={JSON.stringify(projects)} />
+
+<style>
+  .gallery {
+    position: relative;
+    padding-block: clamp(70px, 9vw, 112px) clamp(56px, 7vw, 90px);
+    background: #04070d;
+    color: var(--on-dark-soft);
+    overflow: hidden;
+  }
+
+  .gallery__glow {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: min(900px, 90vw);
+    height: 520px;
+    transform: translateX(-50%);
+    background: radial-gradient(closest-side, rgba(132, 76, 173, 0.4), transparent 72%);
+    filter: blur(28px);
+    pointer-events: none;
+  }
+
+  .gallery > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .gallery__head {
+    text-align: center;
+    max-width: 720px;
+    margin-inline: auto;
+  }
+
+  .gallery__head h2 {
+    color: #fff;
+    font-size: clamp(30px, 4.4vw, 50px);
+    line-height: 1.12;
+  }
+
+  .gallery__head > p {
+    max-width: 54ch;
+    margin: 18px auto 0;
+    font-size: 16px;
+  }
+
+  .gallery__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 28px;
+    padding: 14px 28px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14.5px;
+    font-weight: 500;
+    transition: background 0.25s var(--ease), border-color 0.25s var(--ease),
+      transform 0.25s var(--ease);
+  }
+
+  .gallery__cta:hover {
+    background: var(--violet);
+    border-color: var(--violet);
+    transform: translateY(-2px);
+  }
+
+  /* Escenario 3D ---------------------------------------------------------- */
+
+  .stage {
+    --card-w: 208px;
+    --card-h: 292px;
+    --card-gap: 26px;
+    position: relative;
+    height: 440px;
+    margin-top: clamp(34px, 5vw, 56px);
+    perspective: 1250px;
+    perspective-origin: 50% 50%;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: pan-y;
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  .stage[data-dragging='true'] {
+    cursor: grabbing;
+  }
+
+  .track {
+    position: relative;
+    height: 100%;
+    transform-style: preserve-3d;
+  }
+
+  .gcard {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: var(--card-w);
+    height: var(--card-h);
+    margin-top: calc(var(--card-h) / -2);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    border-radius: 14px;
+    background: #0b1018;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    will-change: transform;
+    transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  }
+
+  .gcard:hover,
+  .gcard:focus-visible {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 26px 60px rgba(0, 0, 0, 0.6);
+    outline: none;
+  }
+
+  .gcard__media {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    background: linear-gradient(150deg, var(--accent), #05070d 78%);
+  }
+
+  .gcard__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .gcard__ph {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .gcard__initials {
+    color: rgba(255, 255, 255, 0.9);
+    font-family: 'Poppins', sans-serif;
+    font-size: 46px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  .gcard__halftone {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(0, 0, 0, 0.55) 1px, transparent 1.4px);
+    background-size: 5px 5px;
+    opacity: 0.5;
+    mix-blend-mode: multiply;
+  }
+
+  .gcard__shine {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(200deg, rgba(255, 255, 255, 0.22), transparent 45%);
+  }
+
+  .gcard__foot {
+    padding: 13px 15px 15px;
+    background: rgba(255, 255, 255, 0.04);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .gcard__cat {
+    display: block;
+    color: var(--on-dark-dim);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .gcard__name {
+    display: block;
+    margin-top: 3px;
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  /* Fallback sin JS: cinta con scroll horizontal */
+  .stage:not([data-ready='true']) {
+    perspective: none;
+    mask-image: none;
+  }
+
+  .stage:not([data-ready='true']) .track {
+    display: flex;
+    align-items: center;
+    gap: var(--card-gap);
+    height: 100%;
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+  }
+
+  .stage:not([data-ready='true']) .gcard {
+    position: relative;
+    top: auto;
+    margin-top: 0;
+    flex: none;
+  }
+
+  .gallery__hint {
+    margin-top: 24px;
+    text-align: center;
+    color: var(--on-dark-dim);
+    font-size: 13.4px;
+  }
+
+  .gallery__perks {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    margin-top: clamp(40px, 5vw, 60px);
+    padding-top: clamp(34px, 4vw, 48px);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: center;
+  }
+
+  .gallery__perks h3 {
+    color: #fff;
+    font-size: 17px;
+    margin-bottom: 10px;
+  }
+
+  .gallery__perks p {
+    font-size: 13.8px;
+    line-height: 1.7;
+    color: var(--on-dark-dim);
+    max-width: 34ch;
+    margin-inline: auto;
+  }
+
+  @media (max-width: 900px) {
+    .stage {
+      --card-w: 168px;
+      --card-h: 240px;
+      --card-gap: 18px;
+      height: 360px;
+    }
+
+    .gallery__perks {
+      grid-template-columns: 1fr;
+      gap: 26px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .stage {
+      --card-w: 148px;
+      --card-h: 212px;
+      height: 320px;
+    }
+
+    .gcard__initials {
+      font-size: 36px;
+    }
+  }
+
+  /* ======================================================================
+     Modal
+     ====================================================================== */
+
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: clamp(12px, 3vw, 34px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s var(--ease), visibility 0.3s var(--ease);
+  }
+
+  .modal[data-open='true'] {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(3, 8, 16, 0.82);
+    backdrop-filter: blur(6px);
+  }
+
+  .modal__dialog {
+    position: relative;
+    width: min(1080px, 100%);
+    max-height: min(88vh, 860px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #fff;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 40px 90px rgba(0, 0, 0, 0.55);
+    transform: translateY(22px) scale(0.98);
+    transition: transform 0.35s var(--ease);
+  }
+
+  .modal[data-open='true'] .modal__dialog {
+    transform: none;
+  }
+
+  .modal__close {
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(11, 37, 69, 0.08);
+    color: var(--ink);
+    transition: background 0.25s var(--ease), color 0.25s var(--ease);
+  }
+
+  .modal__close:hover {
+    background: var(--violet);
+    color: #fff;
+  }
+
+  .modal__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+
+  /* Visor de imágenes */
+  .modal__media {
+    padding: 26px;
+    background: var(--paper-soft);
+    border-right: 1px solid var(--line);
+  }
+
+  .viewer {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: linear-gradient(150deg, var(--accent, var(--violet)), #06101f 82%);
+  }
+
+  .viewer img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .shot-ph {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    gap: 12px;
+    padding: 30px;
+  }
+
+  .shot-ph__bars {
+    display: grid;
+    gap: 9px;
+    width: min(72%, 300px);
+  }
+
+  .shot-ph__bars i {
+    display: block;
+    height: 11px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.24);
+  }
+
+  .shot-ph__bars i:first-child {
+    height: 26px;
+    width: 58%;
+    background: rgba(255, 255, 255, 0.4);
+  }
+
+  .shot-ph__bars i:last-child {
+    width: 42%;
+  }
+
+  .shot-ph__caption {
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .shot-ph__note {
+    color: rgba(255, 255, 255, 0.66);
+    font-size: 12.5px;
+  }
+
+  .thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .thumb {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 2px solid transparent;
+    background: linear-gradient(150deg, var(--accent, var(--violet)), #06101f 85%);
+    transition: border-color 0.25s var(--ease), transform 0.25s var(--ease);
+  }
+
+  .thumb:hover {
+    transform: translateY(-2px);
+  }
+
+  .thumb[data-active='true'] {
+    border-color: var(--violet);
+  }
+
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .thumb span {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 6px;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 9.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+
+  /* Información */
+  .modal__info {
+    padding: 32px 30px 34px;
+  }
+
+  .modal__cat {
+    color: var(--violet);
+    font-family: 'Poppins', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .modal__info h3 {
+    margin-top: 8px;
+    font-size: clamp(26px, 3vw, 34px);
+  }
+
+  .modal__tagline {
+    margin-top: 10px;
+    color: var(--ink-soft);
+    font-size: 15.4px;
+    line-height: 1.65;
+  }
+
+  .modal__results {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .modal__results div {
+    padding: 14px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--paper-tint);
+    text-align: center;
+  }
+
+  .modal__results strong {
+    display: block;
+    color: var(--violet);
+    font-family: 'Poppins', sans-serif;
+    font-size: 19px;
+    line-height: 1.2;
+  }
+
+  .modal__results small {
+    display: block;
+    margin-top: 4px;
+    color: var(--ink-soft);
+    font-size: 11.6px;
+    line-height: 1.4;
+  }
+
+  .modal__case {
+    display: grid;
+    gap: 18px;
+    margin-top: 26px;
+  }
+
+  .modal__case section {
+    padding-left: 16px;
+    border-left: 3px solid var(--line);
+  }
+
+  .modal__case section:last-child {
+    border-left-color: var(--violet);
+  }
+
+  .modal__case h4 {
+    margin-bottom: 6px;
+    color: var(--ink-dim);
+    font-size: 11.6px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .modal__case section:last-child h4 {
+    color: var(--violet);
+  }
+
+  .modal__case p {
+    font-size: 14.8px;
+    line-height: 1.75;
+  }
+
+  .modal__meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    margin: 26px 0 0;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--line);
+    overflow: hidden;
+  }
+
+  .modal__meta > div {
+    padding: 14px 16px;
+    background: #fff;
+  }
+
+  .modal__meta dt {
+    color: var(--ink-dim);
+    font-size: 11.4px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .modal__meta dd {
+    margin: 5px 0 0;
+    color: var(--ink);
+    font-family: 'Poppins', sans-serif;
+    font-size: 14.4px;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  .modal__block {
+    margin-top: 26px;
+  }
+
+  .modal__block h4 {
+    font-size: 15.5px;
+    margin-bottom: 13px;
+  }
+
+  .modal__features {
+    display: grid;
+    gap: 9px;
+  }
+
+  .modal__features li {
+    position: relative;
+    padding-left: 26px;
+    color: var(--ink-soft);
+    font-size: 14.4px;
+    line-height: 1.6;
+  }
+
+  .modal__features li::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--violet);
+  }
+
+  .modal__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .modal__stack li {
+    padding: 6px 13px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--paper-soft);
+    color: var(--ink-soft);
+    font-size: 12.6px;
+    font-weight: 500;
+  }
+
+  .modal__action {
+    margin-top: 28px;
+  }
+
+  @media (max-width: 880px) {
+    .modal__body {
+      grid-template-columns: 1fr;
+    }
+
+    .modal__media {
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal__info {
+      padding: 26px 22px 30px;
+    }
+
+    .modal__meta {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .modal__results {
+      grid-template-columns: 1fr;
+    }
+
+    .thumbs {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>
+
+<script>
+  interface Shot {
+    caption: string;
+    src?: string;
+    width?: number;
+    height?: number;
+  }
+
+  interface Project {
+    slug: string;
+    name: string;
+    category: string;
+    tagline: string;
+    accent: string;
+    cover?: string;
+    year: string;
+    duration: string;
+    team: string;
+    client: string;
+    status: string;
+    problem: string;
+    solution: string;
+    outcome: string;
+    features: string[];
+    stack: string[];
+    results: { value: string; label: string }[];
+    shots: Shot[];
+  }
+
+  const dataEl = document.getElementById('galleryData');
+  const projects: Project[] = dataEl ? JSON.parse(dataEl.textContent || '[]') : [];
+  const byId = new Map(projects.map((p) => [p.slug, p]));
+
+  /* ---------------------------------------------------------------------
+     Slider infinito en arco
+     --------------------------------------------------------------------- */
+
+  const stage = document.getElementById('galleryStage');
+  const track = document.getElementById('galleryTrack');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.gcard'));
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const BASE_SPEED = reduced ? 0 : 0.042; // px por ms
+
+  let offset = 0;
+  let paused = false;
+  let dragging = false;
+  let dragMoved = 0;
+  let pointerId: number | null = null;
+  let lastTs = 0;
+
+  const readVar = (name: string) =>
+    parseFloat(getComputedStyle(stage as HTMLElement).getPropertyValue(name)) || 0;
+
+  function layout() {
+    if (!stage || !track || !cards.length) return;
+
+    const cardW = readVar('--card-w');
+    const gap = readVar('--card-gap');
+    const step = cardW + gap;
+    const total = cards.length * step;
+    const viewW = stage.clientWidth;
+    const half = viewW / 2;
+
+    cards.forEach((card, i) => {
+      // Posición envuelta: la cinta se repite cada `total` px.
+      let x = (((i * step - offset) % total) + total) % total;
+      x -= step; // una tarjeta fuera de cuadro por la izquierda
+
+      const cx = x + cardW / 2;
+      const t = Math.max(-1.35, Math.min(1.35, (cx - half) / (half + step)));
+      const abs = Math.abs(t);
+
+      // Arco cóncavo: los extremos se acercan al espectador y giran hacia el centro.
+      const rotate = -t * 46;
+      const z = -70 + abs * 250;
+      const y = abs * 8;
+
+      card.style.transform = `translate3d(${x}px, ${y}px, ${z}px) rotateY(${rotate}deg)`;
+      card.style.zIndex = String(Math.round(abs * 100));
+      card.style.opacity = String(Math.max(0, 1 - Math.max(0, abs - 1.15) * 3));
+    });
+  }
+
+  function frame(ts: number) {
+    const dt = lastTs ? Math.min(ts - lastTs, 64) : 16;
+    lastTs = ts;
+
+    if (!paused && !dragging) {
+      const cardW = readVar('--card-w');
+      const gap = readVar('--card-gap');
+      offset = (offset + BASE_SPEED * dt) % (cards.length * (cardW + gap));
+    }
+
+    layout();
+    requestAnimationFrame(frame);
+  }
+
+  if (stage && track && cards.length) {
+    stage.dataset.ready = 'true';
+    layout();
+    requestAnimationFrame(frame);
+
+    window.addEventListener('resize', layout);
+
+    stage.addEventListener('pointerenter', () => (paused = true));
+    stage.addEventListener('pointerleave', () => (paused = false));
+    stage.addEventListener('focusin', () => (paused = true));
+    stage.addEventListener('focusout', () => (paused = false));
+
+    // Arrastre para recorrer la cinta.
+    stage.addEventListener('pointerdown', (event) => {
+      dragging = true;
+      dragMoved = 0;
+      pointerId = event.pointerId;
+      stage.dataset.dragging = 'true';
+      stage.setPointerCapture(event.pointerId);
+    });
+
+    stage.addEventListener('pointermove', (event) => {
+      if (!dragging || event.pointerId !== pointerId) return;
+      const cardW = readVar('--card-w');
+      const gap = readVar('--card-gap');
+      const total = cards.length * (cardW + gap);
+      offset = ((offset - event.movementX) % total + total) % total;
+      dragMoved += Math.abs(event.movementX);
+    });
+
+    const endDrag = (event: PointerEvent) => {
+      if (!dragging || event.pointerId !== pointerId) return;
+      dragging = false;
+      pointerId = null;
+      stage.dataset.dragging = 'false';
+    };
+
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+  }
+
+  /* ---------------------------------------------------------------------
+     Modal de detalle
+     --------------------------------------------------------------------- */
+
+  const modal = document.getElementById('prjModal');
+  const dialog = modal?.querySelector<HTMLElement>('.modal__dialog') ?? null;
+  const viewer = document.getElementById('modalViewer');
+  const thumbs = document.getElementById('modalThumbs');
+  const closeBtn = document.getElementById('modalClose');
+
+  let lastFocused: HTMLElement | null = null;
+  let activeProject: Project | null = null;
+
+  const esc = (value: string) =>
+    value.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch] as string);
+
+  function shotMarkup(shot: Shot, name: string) {
+    if (shot.src) {
+      // width/height explícitos: el visor no da un salto de layout al cambiar de captura.
+      const size = shot.width && shot.height ? ` width="${shot.width}" height="${shot.height}"` : '';
+      return `<img src="${esc(shot.src)}" alt="${esc(name)} — ${esc(shot.caption)}"${size} decoding="async" />`;
+    }
+    return `
+      <div class="shot-ph">
+        <div class="shot-ph__bars"><i></i><i></i><i></i><i></i></div>
+        <p class="shot-ph__caption">${esc(shot.caption)}</p>
+        <p class="shot-ph__note">Captura pendiente de publicar</p>
+      </div>`;
+  }
+
+  function showShot(index: number) {
+    if (!activeProject || !viewer || !thumbs) return;
+    const shot = activeProject.shots[index];
+    if (!shot) return;
+
+    viewer.innerHTML = shotMarkup(shot, activeProject.name);
+    thumbs.querySelectorAll<HTMLElement>('.thumb').forEach((el, i) => {
+      el.dataset.active = String(i === index);
+    });
+  }
+
+  function fill(project: Project) {
+    activeProject = project;
+
+    const set = (id: string, value: string) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    };
+
+    set('modalCat', project.category);
+    set('modalTitle', project.name);
+    set('modalTagline', project.tagline);
+
+    dialog?.style.setProperty('--accent', project.accent);
+
+    const results = document.getElementById('modalResults');
+    if (results) {
+      results.innerHTML = project.results
+        .map((r) => `<div><strong>${esc(r.value)}</strong><small>${esc(r.label)}</small></div>`)
+        .join('');
+    }
+
+    // Caso de estudio en el formato que pide la guía de contenido.
+    const kase = document.getElementById('modalCase');
+    if (kase) {
+      kase.innerHTML = [
+        ['Problema', project.problem],
+        ['Solución', project.solution],
+        ['Resultado', project.outcome],
+      ]
+        .map(([label, text]) => `<section><h4>${esc(label)}</h4><p>${esc(text)}</p></section>`)
+        .join('');
+    }
+
+    const meta = document.getElementById('modalMeta');
+    if (meta) {
+      const rows: [string, string][] = [
+        ['Tiempo de desarrollo', project.duration],
+        ['Año de entrega', project.year],
+        ['Cliente', project.client],
+        ['Equipo asignado', project.team],
+        ['Estado', project.status],
+        ['Categoría', project.category],
+      ];
+      meta.innerHTML = rows
+        .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
+        .join('');
+    }
+
+    const features = document.getElementById('modalFeatures');
+    if (features) features.innerHTML = project.features.map((f) => `<li>${esc(f)}</li>`).join('');
+
+    const stack = document.getElementById('modalStack');
+    if (stack) stack.innerHTML = project.stack.map((s) => `<li>${esc(s)}</li>`).join('');
+
+    if (thumbs) {
+      thumbs.innerHTML = project.shots
+        .map((shot, i) =>
+          shot.src
+            ? `<button class="thumb" type="button" data-index="${i}" aria-label="${esc(shot.caption)}"><img src="${esc(shot.src)}" alt="" /></button>`
+            : `<button class="thumb" type="button" data-index="${i}" aria-label="${esc(shot.caption)}"><span>${esc(shot.caption)}</span></button>`
+        )
+        .join('');
+    }
+
+    showShot(0);
+  }
+
+  function openModal(id: string) {
+    const project = byId.get(id);
+    if (!project || !modal) return;
+
+    lastFocused = document.activeElement as HTMLElement;
+    fill(project);
+    modal.dataset.open = 'true';
+    document.body.style.overflow = 'hidden';
+    paused = true;
+    closeBtn?.focus();
+  }
+
+  function closeModal() {
+    if (!modal || modal.dataset.open !== 'true') return;
+    modal.dataset.open = 'false';
+    document.body.style.overflow = '';
+    paused = false;
+    lastFocused?.focus();
+  }
+
+  cards.forEach((card) =>
+    card.addEventListener('click', () => {
+      if (dragMoved > 6) return; // fue un arrastre, no un clic
+      const id = card.dataset.id;
+      if (id) openModal(id);
+    })
+  );
+
+  // "Ver caso completo" desde la grilla de casos de estudio abre el mismo modal.
+  document.querySelectorAll<HTMLElement>('[data-open-project]').forEach((link) =>
+    link.addEventListener('click', (event) => {
+      const slug = link.dataset.openProject;
+      if (!slug || !byId.has(slug)) return;
+      event.preventDefault();
+      openModal(slug);
+    })
+  );
+
+  thumbs?.addEventListener('click', (event) => {
+    const btn = (event.target as HTMLElement).closest<HTMLElement>('.thumb');
+    if (btn?.dataset.index) showShot(Number(btn.dataset.index));
+  });
+
+  modal?.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('[data-close]')) closeModal();
+  });
+
+  // Si una imagen real falla, se sustituye por el placeholder.
+  modal?.addEventListener(
+    'error',
+    (event) => {
+      const img = event.target as HTMLElement;
+      if (img.tagName !== 'IMG' || !activeProject) return;
+      const host = img.parentElement;
+      if (!host) return;
+      const index = Number(
+        thumbs?.querySelector<HTMLElement>('.thumb[data-active="true"]')?.dataset.index ?? 0
+      );
+      const shot = activeProject.shots[index];
+      if (host.id === 'modalViewer' && shot) {
+        host.innerHTML = shotMarkup({ caption: shot.caption }, activeProject.name);
+      } else {
+        img.remove();
+      }
+    },
+    true
+  );
+
+  document.addEventListener('keydown', (event) => {
+    if (modal?.dataset.open !== 'true') return;
+
+    if (event.key === 'Escape') {
+      closeModal();
+      return;
+    }
+
+    if (event.key !== 'Tab' || !dialog) return;
+
+    const focusables = dialog.querySelectorAll<HTMLElement>(
+      'button, a[href], [tabindex]:not([tabindex="-1"])'
+    );
+    if (!focusables.length) return;
+
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+</script>

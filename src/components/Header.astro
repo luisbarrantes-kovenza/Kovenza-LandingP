@@ -1,0 +1,335 @@
+---
+import { BUSINESS, SECTIONS } from '../consts';
+import Logo from './Logo.astro';
+
+const nav = [
+  { label: 'Nosotros', href: SECTIONS.nosotros },
+  { label: 'Servicios', href: SECTIONS.servicios },
+  { label: 'Casos', href: SECTIONS.proyectos },
+  { label: 'Galería', href: SECTIONS.galeria },
+  { label: 'Proceso', href: SECTIONS.proceso },
+  { label: 'Soporte', href: SECTIONS.mantenimiento },
+  { label: 'FAQ', href: SECTIONS.faq },
+];
+
+const social = [
+  { label: 'Facebook', href: '#', d: 'M13 8h2V5h-2a3 3 0 0 0-3 3v2H8v3h2v6h3v-6h2.2l.3-3H13v-1.6c0-.5.2-.9.6-.9H13z' },
+  { label: 'X', href: '#', d: 'M5 5h3.4l3.2 4.4L15.3 5H19l-5.3 6.3L19.4 19H16l-3.5-4.8L8.3 19H5l5.7-6.7z' },
+  { label: 'LinkedIn', href: '#', d: 'M6.5 8.8h2.7V19H6.5zM7.9 4.6a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2M11.3 8.8H14v1.4c.5-.9 1.5-1.6 3-1.6 2.4 0 3.7 1.4 3.7 4.1V19H18v-5.6c0-1.4-.5-2.2-1.7-2.2-1 0-1.6.7-1.9 1.4-.1.2-.1.6-.1.9V19h-2.9z' },
+  { label: 'GitHub', href: '#', d: 'M12 4a8 8 0 0 0-2.5 15.6c.4.1.5-.2.5-.4v-1.4c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.4.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-3.9 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.6 7.6 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.5 1.1.2 1.9.1 2.1.5.5.8 1.2.8 2.1 0 3-1.8 3.7-3.6 3.9.3.3.6.8.6 1.6v2.4c0 .2.1.5.5.4A8 8 0 0 0 12 4' },
+];
+---
+
+<div class="topbar">
+  <div class="container topbar__inner">
+    <div class="topbar__social">
+      <span>Síguenos:</span>
+      {
+        social.map((s) => (
+          <a href={s.href} aria-label={s.label}>
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+              <path d={s.d} fill="currentColor" />
+            </svg>
+          </a>
+        ))
+      }
+    </div>
+
+    <ul class="topbar__meta">
+      <li>
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"
+          ><path
+            d="M6.6 4h3l1.4 3.5-2 1.4a11 11 0 0 0 5.1 5.1l1.4-2 3.5 1.4v3c0 .8-.7 1.5-1.5 1.4A14.5 14.5 0 0 1 5.2 5.5C5.1 4.7 5.8 4 6.6 4"
+            fill="currentColor"></path></svg
+        >
+        <a href={`tel:${BUSINESS.phone}`}>{BUSINESS.phoneDisplay}</a>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"
+          ><path
+            d="M4 6h16v12H4zm1.6 1.4 6.4 4.6 6.4-4.6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"></path></svg
+        >
+        <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a>
+      </li>
+      <li class="topbar__meta-place">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"
+          ><path
+            d="M12 3a6 6 0 0 1 6 6c0 4.2-6 12-6 12S6 13.2 6 9a6 6 0 0 1 6-6m0 3.8A2.2 2.2 0 1 0 12 11a2.2 2.2 0 0 0 0-4.2"
+            fill="currentColor"></path></svg
+        >
+        <span>{BUSINESS.address.city}, Perú</span>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<header class="header" id="header">
+  <div class="container header__inner">
+    <a class="brand" href="#inicio" aria-label="Kovenza, desarrollo de software — inicio">
+      <Logo />
+    </a>
+
+    <nav class="nav" id="nav" aria-label="Navegación principal">
+      <ul>
+        {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="header__actions">
+      <a class="btn btn--primary header__cta" href="#contacto">
+        Cotiza tu proyecto <span class="btn__arrow" aria-hidden="true">»</span>
+      </a>
+      <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .topbar {
+    background: var(--indigo-900);
+    color: var(--on-dark-soft);
+    font-size: 13.5px;
+  }
+
+  .topbar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 46px;
+  }
+
+  .topbar__social {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .topbar__social a {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--radius-sm);
+    color: #fff;
+    transition: background 0.25s var(--ease), color 0.25s var(--ease);
+  }
+
+  .topbar__social a:hover {
+    background: var(--violet);
+  }
+
+  .topbar__meta {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+  }
+
+  .topbar__meta li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .topbar__meta svg {
+    color: var(--violet);
+    flex: none;
+  }
+
+  .topbar__meta a:hover {
+    color: #fff;
+  }
+
+  /* Header ---------------------------------------------------------------- */
+
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .header__inner {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    min-height: var(--header-h);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    margin-right: auto;
+  }
+
+  .nav ul {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+  }
+
+  .nav a {
+    position: relative;
+    color: var(--indigo-800);
+    font-family: 'Poppins', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    transition: color 0.25s var(--ease);
+  }
+
+  .nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -6px;
+    width: 0;
+    height: 2px;
+    background: var(--violet);
+    transition: width 0.3s var(--ease);
+  }
+
+  .nav a:hover {
+    color: var(--violet);
+  }
+
+  .nav a:hover::after {
+    width: 100%;
+  }
+
+  .header__actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .header__cta {
+    padding: 13px 24px;
+    font-size: 14.5px;
+  }
+
+  .burger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    padding: 10px 8px;
+  }
+
+  .burger span {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: var(--indigo-800);
+    transition: transform 0.3s var(--ease), opacity 0.2s var(--ease);
+  }
+
+  .burger[aria-expanded='true'] span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .burger[aria-expanded='true'] span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .burger[aria-expanded='true'] span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  @media (max-width: 1080px) {
+    .nav ul {
+      gap: 22px;
+    }
+
+    .topbar__meta-place {
+      display: none;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .topbar__inner {
+      justify-content: center;
+    }
+
+    .topbar__social {
+      display: none;
+    }
+
+    .burger {
+      display: flex;
+    }
+
+    .header__cta {
+      display: none;
+    }
+
+    .nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      background: #fff;
+      border-top: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s var(--ease);
+    }
+
+    .nav[data-open='true'] {
+      grid-template-rows: 1fr;
+    }
+
+    .nav ul {
+      overflow: hidden;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+    }
+
+    .nav li {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav a {
+      display: block;
+      padding: 15px var(--gutter);
+    }
+
+    .nav a::after {
+      display: none;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .topbar__meta {
+      gap: 16px;
+      font-size: 12.5px;
+    }
+  }
+</style>
+
+<script>
+  const burger = document.getElementById('burger');
+  const nav = document.getElementById('nav');
+
+  burger?.addEventListener('click', () => {
+    const open = nav?.dataset.open === 'true';
+    if (nav) nav.dataset.open = String(!open);
+    burger.setAttribute('aria-expanded', String(!open));
+    burger.setAttribute('aria-label', !open ? 'Cerrar menú' : 'Abrir menú');
+  });
+
+  nav?.querySelectorAll('a').forEach((link) =>
+    link.addEventListener('click', () => {
+      if (!nav) return;
+      nav.dataset.open = 'false';
+      burger?.setAttribute('aria-expanded', 'false');
+    })
+  );
+</script>
