@@ -4,159 +4,289 @@
  *
  * Sin tabla de planes ni precios por decisión del cliente: la sección comunica
  * el alcance del servicio y el cierre lo hace el formulario de contacto.
+ *
+ * TRES COLUMNAS: tres beneficios a la izquierda, la foto en medio y otros tres a
+ * la derecha. (Antes eran dos columnas —foto y rejilla de 2×3—, y antes de eso
+ * las tarjetas orbitaban alrededor de la foto. Las dos veces por decisión del
+ * cliente.)
+ *
+ * Son dos `<ul>` en vez de uno partido: cada mitad sigue siendo una lista de
+ * verdad, y así la foto puede ir entre las dos sin trucos de colocación. ⚠️ El
+ * reparto es `slice(0, 3)` y `slice(3)`; si añades un beneficio, la séptima
+ * tarjeta cae en la columna derecha y la desiguala.
+ *
+ * La foto tiene fondo transparente de verdad (PNG con canal alfa, convertido a
+ * WebP conservándolo), así que no hace falta ni mezcla ni máscara: se apoya
+ * directamente sobre el fondo de la sección. Va recortada de la cintura para
+ * arriba.
+ *
+ * ALTURAS: la imagen se estira a la altura de las columnas de tarjetas
+ * (`align-items: stretch` + `height: 100%`), para que ninguna de las tres se vea
+ * más alta que las otras. Si cambias el número de tarjetas o alargas los textos,
+ * la imagen sigue sola.
+ *
+ * SECCIÓN CLARA: fondo casi blanco, a mitad de página a propósito, para cortar
+ * la sucesión de bloques oscuros. Las tarjetas también son claras —se despegan
+ * del fondo por borde y sombra, no por color—, igual que las del Proceso: si
+ * cambias unas, cambia las otras o la página queda descuadrada.
  */
 import { benefits } from '../data/maintenance';
-import { METRICS } from '../consts';
 ---
 
 <section
-  class="maint section section--tint"
+  class="maint section section--light"
   id="mantenimiento"
   aria-label="Soporte y mantenimiento"
 >
   <div class="container">
     <div class="section-head section-head--center" data-reveal>
       <p class="eyebrow">Soporte y mantenimiento</p>
-      <h2 class="section-title">Mantenemos tu software siempre en su mejor versión</h2>
+      <h2 class="section-title">
+        Un mes de soporte técnico <span class="hl">gratuito</span>
+      </h2>
       <p>
-        Soporte y mantenimiento continuo para que tu sistema funcione hoy y siempre.
-        <strong>{METRICS.uptime} de uptime</strong> promedio en los sistemas que tuvimos bajo plan durante
-        2025.
+        Desde la puesta en marcha tienes 30 días incluidos, en los que corregimos sin costo cualquier
+        defecto del desarrollo. A partir de ahí, el plan continuo se firma con un tiempo de respuesta
+        comprometido por severidad, no con una promesa genérica de disponibilidad.
       </p>
     </div>
 
-    <h3 class="maint__subtitle" data-reveal>Beneficios que impulsan tu negocio</h3>
-
-    <ul class="maint__grid">
+    <div class="maint__split">
       {
-        benefits.map((benefit, i) => (
-          <li class="ben" data-reveal data-reveal-delay={(i % 3) * 100}>
-            <span class="ben__icon" aria-hidden="true">
-              <svg viewBox="0 0 32 32" width="26" height="26">
-                <path
-                  d={benefit.icon}
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </span>
-            <h4>{benefit.title}</h4>
-            <ul>
-              {benefit.bullets.map((b) => (
-                <li>
-                  <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
+        /* Las dos mitades se pintan del mismo bucle; la foto se cuela entre
+           ellas por CSS (`grid-column`), no por orden en el HTML. */
+        [benefits.slice(0, 3), benefits.slice(3)].map((grupo) => (
+          <ul class="maint__cards">
+            {grupo.map((benefit, i) => (
+              <li class="ben" data-reveal data-reveal-delay={i * 70}>
+                <span class="ben__icon" aria-hidden="true">
+                  <svg viewBox="0 0 32 32" width="22" height="22">
                     <path
-                      d="M4 10.5l4 4 8-9"
+                      d={benefit.icon}
                       fill="none"
                       stroke="currentColor"
-                      stroke-width="2.6"
+                      stroke-width="2"
                       stroke-linecap="round"
                       stroke-linejoin="round"
                     />
                   </svg>
-                  {b}
-                </li>
-              ))}
-            </ul>
-          </li>
+                </span>
+                <div>
+                  <h4>{benefit.title}</h4>
+                  <p>{benefit.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         ))
       }
-    </ul>
+
+      {/* Decorativa: acompaña, no informa. */}
+      <figure class="maint__figure" data-reveal>
+        <img
+          src="/img/soporte-img.webp"
+          alt=""
+          width="880"
+          height="1117"
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
+    </div>
 
     <p class="maint__close" data-reveal>Estabilidad hoy. Crecimiento siempre.</p>
   </div>
 </section>
 
 <style>
-  .maint__subtitle {
-    margin-bottom: 28px;
-    text-align: center;
-    font-size: clamp(20px, 2.6vw, 26px);
+  /* Un poco más de aire bajo el titular: con el subrayado de `.hl` pegado al
+     borde inferior del texto, los 16px de la regla general se quedaban cortos. */
+  .maint .section-head p {
+    margin-top: 26px;
   }
 
-  .maint__grid {
+  /* Tres columnas: beneficios | foto | beneficios --------------------------- */
+
+  /* `stretch` (y no `center`) es lo que iguala las alturas: la columna de la
+     foto ocupa exactamente lo que ocupan las de tarjetas. */
+  .maint__split {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1fr);
+    gap: 30px;
+    align-items: stretch;
   }
 
+  /* La foto va en medio aunque en el HTML esté al final. */
+  .maint__figure {
+    position: relative;
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    display: grid;
+    place-items: end center;
+  }
+
+  .maint__cards:first-of-type {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .maint__cards:last-of-type {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  /* Sombra suave detrás de la persona: sobre el fondo claro un resplandor
+     magenta chillaba, así que va en gris azulado. */
+  .maint__figure::before {
+    content: '';
+    position: absolute;
+    top: 56%;
+    left: 50%;
+    width: 92%;
+    height: 76%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(
+      closest-side,
+      rgba(22, 17, 47, 0.09),
+      rgba(22, 17, 47, 0.03) 60%,
+      transparent 82%
+    );
+    pointer-events: none;
+  }
+
+  /* La foto ya viene recortada y con transparencia: no necesita mezcla, ni
+     máscara, ni recorte por CSS. Manda la altura de la fila y el ancho lo pone
+     la proporción de la imagen. */
+  .maint__figure img {
+    position: relative;
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+  }
+
+  /* Beneficios -------------------------------------------------------------- */
+
+  /* Cada mitad es una sola columna de tres tarjetas. `start` para que no se
+     estiren a repartirse la altura de la fila. */
+  .maint__cards {
+    display: grid;
+    align-content: start;
+    gap: 22px;
+  }
+
+  /* Tarjeta compacta: icono al lado, no encima. Es lo que baja la altura de la
+     columna hasta emparejarla con la foto. Blanca como las del Proceso: ver
+     `--card-light*` en global.css.
+
+     Único borde: una barra a la izquierda en el índigo de fondo de la página
+     (`--paper`). Sin borde alrededor —de eso se encarga la sombra—, para que la
+     barra sea lo único que marca el borde y no compita con una línea tenue. */
   .ben {
-    padding: 28px 26px;
-    border: 1px solid var(--line);
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px 20px 22px;
+    border: 0;
+    border-left: 4px solid var(--paper);
     border-radius: var(--radius);
-    background: #fff;
+    background: var(--card-light);
+    color: var(--ink-light-soft);
+    box-shadow: var(--card-light-shadow);
     transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
   }
 
   .ben:hover {
-    transform: translateY(-8px);
-    box-shadow: var(--shadow);
+    transform: translateY(-6px);
+    box-shadow: var(--card-light-shadow-hover);
   }
 
+  /* El chip va invertido: sobre tarjeta blanca, el fondo blanco al 9% y el icono
+     blanco de `--chip`/`--chip-ink` no se verían. */
   .ben__icon {
+    flex: none;
     display: grid;
     place-items: center;
-    width: 54px;
-    height: 54px;
-    margin-bottom: 18px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
-    background: var(--paper-tint);
-    color: var(--violet);
+    background: var(--chip-light);
+    color: var(--chip-light-ink);
     transition: background 0.35s var(--ease), color 0.35s var(--ease);
   }
 
+  /* Relleno con icono blanco encima: el magenta fuerte, no el brillante. */
   .ben:hover .ben__icon {
-    background: var(--violet);
+    background: var(--accent-strong);
     color: #fff;
   }
 
   .ben h4 {
-    font-size: 16.5px;
-    letter-spacing: 0.02em;
+    color: var(--ink-light);
+    font-size: 14.6px;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
-    margin-bottom: 14px;
+    margin-bottom: 7px;
   }
 
-  .ben ul {
-    display: grid;
-    gap: 10px;
-  }
-
-  .ben ul li {
-    display: flex;
-    align-items: flex-start;
-    gap: 9px;
-    font-size: 13.8px;
+  .ben p {
+    font-size: 13.6px;
     line-height: 1.6;
-  }
-
-  .ben ul svg {
-    flex: none;
-    margin-top: 4px;
-    color: var(--indigo-600);
   }
 
   .maint__close {
     margin-top: 42px;
     text-align: center;
-    color: var(--ink);
+    color: var(--ink-light);
     font-family: 'Poppins', sans-serif;
     font-size: clamp(17px, 2vw, 20px);
     font-weight: 600;
   }
 
-  @media (max-width: 980px) {
-    .maint__grid {
-      grid-template-columns: 1fr 1fr;
+  /* Sin sitio para tres columnas: las dos mitades se ponen una junto a otra y la
+     foto sube al principio, que es donde tenía sentido antes de partirlas. */
+  @media (max-width: 1080px) {
+    .maint__split {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px 30px;
+      justify-items: stretch;
+    }
+
+    .maint__figure {
+      grid-column: 1 / -1;
+      grid-row: auto;
+      order: -1;
+    }
+
+    .maint__cards:first-of-type {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    .maint__cards:last-of-type {
+      grid-column: 2;
+      grid-row: auto;
+    }
+
+    /* Fuera de la fila de tres, la altura ya no la marca nada: se limita a mano.
+       Y se limita corto: la figura ocupa el ancho completo y la foto va centrada,
+       así que cada píxel de alto de más es una banda vacía a los lados. */
+    .maint__figure img {
+      height: auto;
+      width: auto;
+      max-height: 320px;
     }
   }
 
   @media (max-width: 620px) {
-    .maint__grid {
+    .maint__split {
       grid-template-columns: 1fr;
+    }
+
+    .maint__cards:last-of-type {
+      grid-column: 1;
     }
   }
 </style>

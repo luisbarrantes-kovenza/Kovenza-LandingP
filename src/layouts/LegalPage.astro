@@ -56,7 +56,7 @@ const { title, description, heading, updated } = Astro.props;
   }
 
   .crumbs a:hover {
-    color: var(--violet);
+    color: var(--accent);
   }
 
   .legal h1 {
@@ -112,11 +112,11 @@ const { title, description, heading, updated } = Astro.props;
     width: 7px;
     height: 7px;
     border-radius: 2px;
-    background: var(--violet);
+    background: var(--accent);
   }
 
   .prose :global(a) {
-    color: var(--violet);
+    color: var(--accent);
     font-weight: 500;
     border-bottom: 1px solid currentColor;
   }
@@ -128,7 +128,7 @@ const { title, description, heading, updated } = Astro.props;
   .prose :global(.note) {
     margin-top: 34px;
     padding: 18px 22px;
-    border-left: 3px solid var(--violet);
+    border-left: 3px solid var(--accent);
     border-radius: var(--radius-sm);
     background: var(--paper-tint);
     font-size: 14.4px;

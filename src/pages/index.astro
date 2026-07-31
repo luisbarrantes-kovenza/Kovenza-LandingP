@@ -1,61 +1,88 @@
 ---
 /**
  * Orden de secciones tomado de la guía de contenido (sección K):
- * hero → logos → servicios → métricas → casos → proceso → portal del cliente →
- * testimonios → mantenimiento → equipo/stack → FAQ → CTA final y legales.
+ * hero → confianza → servicios → casos → proceso → portal del cliente →
+ * testimonios → mantenimiento → FAQ → CTA final y legales.
+ *
+ * Secciones retiradas:
+ *   - `ClientLogos`: cinta con ocho logos de clientes inventados.
+ *   - `Highlights`: las tres tarjetas que se montaban sobre el hero.
+ *   - `Guarantees`: «Lo que pasa si algo sale mal, por escrito», las seis
+ *     condiciones de reducción de riesgo. ⚠️ El FAQ cubre cuatro de las seis
+ *     (código propio, soporte tras el lanzamiento, pagos por hitos y precio
+ *     cerrado), pero la CANCELACIÓN CON 15 DÍAS DE AVISO y el NDA SIN COSTO ya
+ *     no se mencionan en ninguna parte de la web.
+ *   - `Gallery`: la cinta 3D con el carrusel infinito. Su modal de detalle
+ *     sobrevive como `CaseModal`, que no pinta nada hasta que se abre desde
+ *     «Ver caso completo» en la sección de casos.
+ *   - `CtaBand`: la banda «Un buen software sostiene el crecimiento». La página
+ *     ya cerraba con el formulario de contacto y el diagnóstico gratuito se
+ *     ofrece igual en la tarjeta lateral del FAQ.
+ *   - `Team`: «Hablas con quien escribe el código». Con `data/equipo.ts` vacío
+ *     era una sección de una sola frase, y esa frase ya está respondida en el
+ *     FAQ («¿Con quién voy a hablar durante el proyecto?»). Se retiró también
+ *     su enlace del footer y `equipo` de `SECTIONS`.
+ *
+ * `Clients` (testimonios) sigue importado pero no renderiza nada mientras
+ * `data/testimonios.ts` esté vacío; se reactiva solo al añadir uno real.
  */
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
-import ClientLogos from '../components/ClientLogos.astro';
-import Highlights from '../components/Highlights.astro';
 import About from '../components/About.astro';
 import Services from '../components/Services.astro';
-import CtaBand from '../components/CtaBand.astro';
 import Projects from '../components/Projects.astro';
-import Gallery from '../components/Gallery.astro';
+import CaseModal from '../components/CaseModal.astro';
 import Process from '../components/Process.astro';
 import Portal from '../components/Portal.astro';
 import Clients from '../components/Clients.astro';
 import Maintenance from '../components/Maintenance.astro';
-import Team from '../components/Team.astro';
-import Guarantees from '../components/Guarantees.astro';
 import Faq from '../components/Faq.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
+import { whatsappUrl } from '../consts';
+
+/*
+ * El botón flotante solo aparece cuando hay número configurado: un `wa.me`
+ * apuntando a un placeholder abre WhatsApp con un número inexistente, que es
+ * peor que no tener botón. Ver `WHATSAPP_MENSAJE` en consts.ts.
+ */
+const whatsapp = whatsappUrl();
 ---
 
 <Layout richData>
   <Header />
   <main id="contenido">
     <Hero />
-    <ClientLogos />
-    <Highlights />
     <About />
     <Services />
-    <CtaBand />
     <Projects />
-    <Gallery />
     <Process />
     <Portal />
     <Clients />
     <Maintenance />
-    <Team />
-    <Guarantees />
     <Faq />
     <Contact />
   </main>
   <Footer />
 
-  <a class="whatsapp" href="https://wa.me/51987654321" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
-    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-      <path
-        d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2m0 2a8 8 0 1 1-4.1 14.9l-.3-.2-2.6.7.7-2.5-.2-.3A8 8 0 0 1 12 4m-3.3 4.2c-.2 0-.5.1-.7.3-.3.3-.9.9-.9 2.1s.9 2.4 1.1 2.6c.1.2 1.8 2.8 4.4 3.8 2.2.9 2.6.7 3.1.6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.6-.4-1.6-.8c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.6.1-.3-.1-1.2-.5-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.5l.4-.5.3-.5v-.5l-.7-1.7c-.2-.4-.4-.4-.6-.4z"
-        fill="currentColor"></path>
-    </svg>
-  </a>
+  {/* Capas por encima de la página: el detalle del caso y los flotantes. */}
+  <CaseModal />
 
-  <button class="to-top" id="toTop" aria-label="Volver arriba">↑</button>
+  {
+    whatsapp && (
+      <a class="whatsapp" href={whatsapp} target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+          <path
+            d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2m0 2a8 8 0 1 1-4.1 14.9l-.3-.2-2.6.7.7-2.5-.2-.3A8 8 0 0 1 12 4m-3.3 4.2c-.2 0-.5.1-.7.3-.3.3-.9.9-.9 2.1s.9 2.4 1.1 2.6c.1.2 1.8 2.8 4.4 3.8 2.2.9 2.6.7 3.1.6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.6-.4-1.6-.8c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.6.1-.3-.1-1.2-.5-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.5l.4-.5.3-.5v-.5l-.7-1.7c-.2-.4-.4-.4-.6-.4z"
+            fill="currentColor"
+          />
+        </svg>
+      </a>
+    )
+  }
+
+  <button class="to-top" id="toTop" data-solo={whatsapp ? undefined : 'true'} aria-label="Volver arriba">↑</button>
 </Layout>
 
 <style>
@@ -99,6 +126,11 @@ import Footer from '../components/Footer.astro';
       visibility 0.3s var(--ease), background 0.25s var(--ease);
   }
 
+  /* Sin botón de WhatsApp debajo, ocupa su lugar en la esquina. */
+  .to-top[data-solo] {
+    bottom: 22px;
+  }
+
   .to-top[data-visible='true'] {
     opacity: 1;
     visibility: visible;
@@ -106,7 +138,7 @@ import Footer from '../components/Footer.astro';
   }
 
   .to-top:hover {
-    background: var(--violet);
+    background: var(--accent-strong);
   }
 
   @media (max-width: 560px) {
@@ -120,6 +152,10 @@ import Footer from '../components/Footer.astro';
     .to-top {
       right: 16px;
       bottom: 74px;
+    }
+
+    .to-top[data-solo] {
+      bottom: 16px;
     }
   }
 </style>

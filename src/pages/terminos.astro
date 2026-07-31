@@ -1,19 +1,20 @@
 ---
 import LegalPage from '../layouts/LegalPage.astro';
-import { BUSINESS } from '../consts';
+import { BUSINESS, pendiente } from '../consts';
 ---
 
 <LegalPage
   title="Términos de Servicio | Kovenza"
   description="Condiciones de uso del sitio de Kovenza y marco general de contratación de servicios de desarrollo de software: alcance, pagos por hitos, propiedad del código y garantía."
   heading="Términos de Servicio"
-  updated="24 de julio de 2026"
+  updated="31 de julio de 2026"
 >
   <p>
-    Estos términos regulan el uso del sitio web de <strong>{BUSINESS.legalName}</strong> (RUC
-    {BUSINESS.taxId}) y describen el marco general bajo el que prestamos nuestros servicios. Las
-    condiciones específicas de cada proyecto se fijan en el contrato firmado entre las partes, que
-    prevalece sobre este documento.
+    Estos términos regulan el uso del sitio web de <strong>{BUSINESS.legalName}</strong>{
+      !pendiente(BUSINESS.taxId) && <> (RUC {BUSINESS.taxId})</>
+    } y describen el marco general bajo el que prestamos nuestros servicios. Las condiciones
+    específicas de cada proyecto se fijan en el contrato firmado entre las partes, que prevalece
+    sobre este documento.
   </p>
 
   <h2>1. Uso del sitio</h2>
@@ -49,8 +50,8 @@ import { BUSINESS } from '../consts';
   <h2>5. Propiedad intelectual</h2>
   <p>
     Al pago del último hito, la propiedad del código fuente desarrollado a medida, el diseño y la
-    documentación se transfiere íntegramente al cliente. El repositorio queda a su nombre desde el
-    inicio del proyecto. Quedan excluidos los componentes de terceros y las librerías de código
+    documentación se transfiere íntegramente al cliente. El código y su historial quedan a su
+    nombre desde el inicio del proyecto. Quedan excluidos los componentes de terceros y las librerías de código
     abierto, que se rigen por sus propias licencias, así como las herramientas internas de uso
     general de Kovenza, sobre las que el cliente recibe una licencia de uso perpetua e irrevocable.
   </p>

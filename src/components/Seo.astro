@@ -3,7 +3,7 @@
  * Todo el <head> orientado a SEO en un solo lugar: canónica, robots, Open Graph,
  * Twitter Card y datos estructurados (JSON-LD).
  */
-import { SITE, SITE_URL, BUSINESS, SOCIALS } from '../consts';
+import { SITE, SITE_URL, BUSINESS, SOCIALS, pendiente } from '../consts';
 import { services } from '../data/services';
 import { projects } from '../data/projects';
 import { faqs } from '../data/faqs';
@@ -43,8 +43,14 @@ const robots = noindex
   ? 'noindex, nofollow'
   : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
 
-const areaServed = BUSINESS.areaServed.map((name) => ({ '@type': 'Country', name }));
+const areaServed = BUSINESS.areaServed.map((area) => ({ '@type': area.type, name: area.name }));
 
+/*
+ * Los datos que siguen pendientes (RUC, teléfono) NO se emiten. Publicar un
+ * identificador fiscal o un teléfono falso en el JSON-LD es peor que omitirlo:
+ * queda indexado, contradice al Google Business Profile y no hay forma elegante
+ * de retirarlo después.
+ */
 const organization = {
   '@type': ['Organization', 'ProfessionalService'],
   '@id': `${SITE_URL}/#organization`,
@@ -53,10 +59,8 @@ const organization = {
   url: SITE_URL,
   description: SITE.description,
   email: BUSINESS.email,
-  telephone: BUSINESS.phone,
-  foundingDate: BUSINESS.foundingDate,
-  taxID: BUSINESS.taxId,
-  vatID: BUSINESS.taxId,
+  ...(pendiente(BUSINESS.phone) ? {} : { telephone: BUSINESS.phone }),
+  ...(pendiente(BUSINESS.taxId) ? {} : { taxID: BUSINESS.taxId, vatID: BUSINESS.taxId }),
   image: ogImageUrl,
   logo: {
     '@type': 'ImageObject',
@@ -65,29 +69,25 @@ const organization = {
     contentUrl: new URL('/favicon.svg', SITE_URL).href,
     caption: SITE.name,
   },
+  // Sin `streetAddress` ni `geo` mientras no haya oficina real que declarar: el
+  // NAP debe ser idéntico al de Google Business Profile o resta en SEO local.
   address: {
     '@type': 'PostalAddress',
-    streetAddress: BUSINESS.address.street,
-    addressLocality: BUSINESS.address.district,
+    addressLocality: BUSINESS.address.city,
     addressRegion: BUSINESS.address.region,
-    postalCode: BUSINESS.address.postalCode,
     addressCountry: BUSINESS.address.countryCode,
-  },
-  geo: {
-    '@type': 'GeoCoordinates',
-    latitude: BUSINESS.geo.lat,
-    longitude: BUSINESS.geo.lng,
   },
   openingHours: BUSINESS.openingHours,
   areaServed,
   priceRange: '$$',
   knowsLanguage: ['es', 'en'],
-  sameAs: SOCIALS.map((social) => social.url),
+  // `sameAs` solo con perfiles que existen. Vacío hasta que los haya.
+  ...(SOCIALS.length ? { sameAs: SOCIALS.map((social) => social.url) } : {}),
   contactPoint: [
     {
       '@type': 'ContactPoint',
       contactType: 'sales',
-      telephone: BUSINESS.phone,
+      ...(pendiente(BUSINESS.phone) ? {} : { telephone: BUSINESS.phone }),
       email: BUSINESS.email,
       areaServed: 'PE',
       availableLanguage: ['Spanish', 'English'],
@@ -125,7 +125,7 @@ const organization = {
         itemOffered: {
           '@type': 'Service',
           name: `${benefit.title} — soporte y mantenimiento`,
-          description: benefit.bullets.join('. '),
+          description: benefit.text,
           provider: { '@id': `${SITE_URL}/#organization` },
           areaServed,
         },
@@ -136,10 +136,10 @@ const organization = {
 
 /*
  * ⚠️ Deliberadamente NO se emite AggregateRating / Review.
- * La página muestra una satisfacción promedio y testimonios, pero marcar reseñas
- * que no provienen de un sistema verificable viola las políticas de spam de datos
- * estructurados de Google y expone el dominio a una acción manual.
- * Cuando existan reseñas reales y verificables, añade aquí el bloque Review.
+ * Marcar reseñas que no provienen de un sistema verificable viola las políticas
+ * de spam de datos estructurados de Google y expone el dominio a una acción
+ * manual. Cuando existan reseñas reales y verificables (Google Business, Clutch),
+ * añade aquí el bloque Review.
  */
 
 const graph: Record<string, unknown>[] = [
@@ -193,7 +193,6 @@ if (richData) {
           inLanguage: SITE.lang,
           creator: { '@id': `${SITE_URL}/#organization` },
           about: project.category,
-          keywords: project.stack.join(', '),
         },
       })),
     },

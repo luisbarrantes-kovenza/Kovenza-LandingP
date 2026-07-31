@@ -1,0 +1,791 @@
+---
+/**
+ * Detalle del caso: diálogo modal con el visor de capturas, el resumen del
+ * proyecto, lo que incluye y el stack.
+ *
+ * Vivía dentro de Gallery.astro, la sección de la cinta 3D. Esa sección se
+ * eliminó, pero el modal se conserva porque es donde se ven las capturas reales
+ * del producto y porque el enlace «Ver caso completo» de la sección de casos
+ * depende de él.
+ *
+ * No pinta nada visible hasta que algo con [data-open-project] lo abre. Los
+ * datos viajan al cliente en un <script type="application/json">, no como HTML,
+ * para no duplicar el contenido en el documento.
+ */
+import { projects } from '../data/projects';
+---
+
+<!-- Modal de detalle -->
+<div class="modal" id="prjModal" data-open="false">
+  <div class="modal__backdrop" data-close></div>
+
+  <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal__close" id="modalClose" data-close aria-label="Cerrar detalle">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+    </button>
+
+    <div class="modal__body">
+      {/* Columna fija: nunca se desplaza. Categoría, estado y CTA van aquí, bajo
+          las miniaturas, para que sigan a la vista mientras se lee el texto. */}
+      <div class="modal__media">
+        <div class="viewer" id="modalViewer"></div>
+        <div class="thumbs" id="modalThumbs"></div>
+
+        <div class="modal__under">
+          <p class="modal__badges" id="modalBadges"></p>
+          <a class="btn btn--primary modal__action" href="#contacto" data-close>
+            Quiero algo parecido <span class="btn__arrow" aria-hidden="true">»</span>
+          </a>
+        </div>
+      </div>
+
+      {/* La única columna con scroll. */}
+      <div class="modal__info">
+        <h3 id="modalTitle"></h3>
+        <p class="modal__tagline" id="modalTagline"></p>
+
+        <div class="modal__results" id="modalResults"></div>
+
+        <div class="modal__case" id="modalCase"></div>
+
+        <dl class="modal__meta" id="modalMeta"></dl>
+
+        <div class="modal__block">
+          <h4>Qué incluye</h4>
+          <ul class="modal__features" id="modalFeatures"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="caseData" is:inline set:html={JSON.stringify(projects)} />
+
+<style>
+  /* ======================================================================
+     Modal
+     ====================================================================== */
+
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: clamp(12px, 3vw, 34px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s var(--ease), visibility 0.3s var(--ease);
+  }
+
+  .modal[data-open='true'] {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(3, 8, 16, 0.82);
+    backdrop-filter: blur(6px);
+  }
+
+  /* El diálogo NO se desplaza: solo lo hace la columna de texto. Por eso es una
+     caja flex de altura acotada con `overflow: hidden`, y el scroll vive dentro
+     de `.modal__info`. */
+  .modal__dialog {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(1080px, 100%);
+    max-height: min(88vh, 860px);
+    overflow: hidden;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 40px 90px rgba(0, 0, 0, 0.55);
+    transform: translateY(22px) scale(0.98);
+    transition: transform 0.35s var(--ease);
+  }
+
+  .modal[data-open='true'] .modal__dialog {
+    transform: none;
+  }
+
+  .modal__close {
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    /* Sobre el panel oscuro, el azul al 8% que había antes no se veía. */
+    background: var(--chip);
+    color: var(--ink);
+    transition: background 0.25s var(--ease), color 0.25s var(--ease);
+  }
+
+  .modal__close:hover {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* `min-height: 0` en las dos columnas: sin eso, un hijo de rejilla no puede
+     encogerse por debajo de su contenido y el scroll interno no aparece. */
+  .modal__body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+
+  /* Columna de imágenes: fija, sin scroll. Se reparte en tres piezas —visor,
+     miniaturas y el pie con las etiquetas y el CTA— y es el visor el que cede
+     altura, así que las otras dos nunca se cortan. */
+  .modal__media {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+    overflow: hidden;
+    padding: 26px;
+    background: var(--paper-soft);
+    border-right: 1px solid var(--line);
+  }
+
+  /* Proporción fija y cercana a la de las capturas (1.78 frente a 1.78–2.29), no
+     `flex: 1`: estirándolo a toda la altura sobrante quedaban 150px de banda
+     negra arriba y otros tantos abajo. Fija también evita que el visor dé saltos
+     al cambiar de captura dentro del mismo proyecto. */
+  /* `0 1 auto`: la proporción manda, pero en una ventana baja el visor cede
+     altura antes que dejar el CTA fuera del recuadro. La captura no se deforma
+     porque va en `contain`. */
+  .viewer {
+    position: relative;
+    flex: 0 1 auto;
+    min-height: 120px;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--indigo-900);
+  }
+
+  /* ⚠️ TODO lo que cuelga de aquí lo inyecta el JS, así que va en `:global()`.
+     Astro marca con `data-astro-cid-*` solo los elementos de la plantilla y
+     reescribe los selectores para exigir ese atributo; el HTML creado con
+     `innerHTML` no lo lleva y se quedaba SIN NINGÚN estilo. Eso era lo que se
+     veía roto: la captura salía a 498×630 —aplastada— porque sin CSS lo único
+     que actuaba era el atributo `height` del `<img>`.
+
+     `contain`, no `cover`: las capturas son pantallas completas de 1440×630
+     (ratio 2.29) y el visor era 16/10, así que `cover` recortaba casi un tercio
+     del ancho. Con `contain` se ve entera y lo que sobra es fondo. */
+  .viewer :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* Marcador para las capturas que aún no existen. También inyectado. */
+  .viewer :global(.shot-ph) {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    gap: 12px;
+    padding: 30px;
+    background: linear-gradient(150deg, var(--accent), #06101f 82%);
+  }
+
+  .viewer :global(.shot-ph__bars) {
+    display: grid;
+    gap: 9px;
+    width: min(72%, 300px);
+  }
+
+  .viewer :global(.shot-ph__bars i) {
+    display: block;
+    height: 11px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.24);
+  }
+
+  .viewer :global(.shot-ph__bars i:first-child) {
+    height: 26px;
+    width: 58%;
+    background: rgba(255, 255, 255, 0.4);
+  }
+
+  .viewer :global(.shot-ph__bars i:last-child) {
+    width: 42%;
+  }
+
+  .viewer :global(.shot-ph__caption) {
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .viewer :global(.shot-ph__note) {
+    color: rgba(255, 255, 255, 0.66);
+    font-size: 12.5px;
+  }
+
+  .thumbs {
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  /* Miniaturas inyectadas → `:global()`. La proporción se acerca a la de las
+     capturas (16/9 frente a 4/3) y aun así van en `contain`: recortada no se
+     distingue una pantalla de otra, que es justo para lo que sirven. */
+  .thumbs :global(.thumb) {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 2px solid transparent;
+    background: var(--indigo-900);
+    transition: border-color 0.25s var(--ease), transform 0.25s var(--ease);
+  }
+
+  .thumbs :global(.thumb):hover {
+    transform: translateY(-2px);
+  }
+
+  .thumbs :global(.thumb[data-active='true']) {
+    border-color: var(--accent);
+  }
+
+  .thumbs :global(.thumb img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* Rótulo de la miniatura cuando no hay captura. */
+  .thumbs :global(.thumb span) {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 6px;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 9.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+
+  /* Pie de la columna de imágenes: etiquetas y CTA -------------------------- */
+
+  .modal__under {
+    flex: none;
+    display: grid;
+    gap: 14px;
+    padding-top: 4px;
+  }
+
+  .modal__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .modal__badges :global(.modal__badge) {
+    padding: 5px 13px;
+    border-radius: var(--radius-pill);
+    background: var(--chip);
+    color: var(--chip-ink);
+    font-family: 'Poppins', sans-serif;
+    font-size: 11.4px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* «Entregado»: relleno naranja con tinta oscura encima (5.7:1). El mismo de la
+     etiqueta de la rejilla de casos. */
+  .modal__badges :global(.modal__badge--status) {
+    background: var(--orange-fill);
+    color: var(--paper);
+  }
+
+  .thumb span {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 6px;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 9.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+
+  /* Información: la ÚNICA parte que se desplaza. */
+  .modal__info {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 32px 30px 34px;
+  }
+
+  .modal__info h3 {
+    font-size: clamp(26px, 3vw, 34px);
+    /* Sitio para el botón de cerrar, que flota sobre esta esquina. */
+    padding-right: 42px;
+  }
+
+  .modal__tagline {
+    margin-top: 10px;
+    color: var(--ink-soft);
+    font-size: 15.4px;
+    line-height: 1.65;
+  }
+
+  .modal__results {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  /* `display:grid` gana a `hidden`; sin esto, el bloque vacío seguiría ocupando. */
+  .modal__results[hidden],
+  .modal__case[hidden],
+  .modal__meta[hidden] {
+    display: none;
+  }
+
+  .modal__results :global(div) {
+    padding: 14px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--paper-tint);
+    text-align: center;
+  }
+
+  .modal__results :global(strong) {
+    display: block;
+    color: var(--accent);
+    font-family: 'Poppins', sans-serif;
+    font-size: 19px;
+    line-height: 1.2;
+  }
+
+  .modal__results :global(small) {
+    display: block;
+    margin-top: 4px;
+    color: var(--ink-soft);
+    font-size: 11.6px;
+    line-height: 1.4;
+  }
+
+  .modal__case {
+    display: grid;
+    gap: 18px;
+    margin-top: 26px;
+  }
+
+  .modal__case :global(section) {
+    padding-left: 16px;
+    border-left: 3px solid var(--line);
+  }
+
+  .modal__case :global(section:last-child) {
+    border-left-color: var(--accent);
+  }
+
+  .modal__case :global(h4) {
+    margin-bottom: 6px;
+    color: var(--ink-dim);
+    font-size: 11.6px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .modal__case :global(section:last-child h4) {
+    color: var(--accent);
+  }
+
+  .modal__case :global(p) {
+    font-size: 14.8px;
+    line-height: 1.75;
+  }
+
+  /* `auto-fit` y no `1fr 1fr`: con una sola fila de datos, dos columnas fijas
+     dejaban media casilla vacía a la vista. */
+  .modal__meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1px;
+    margin: 26px 0 0;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--line);
+    overflow: hidden;
+  }
+
+  .modal__meta :global(div) {
+    padding: 14px 16px;
+    background: var(--surface);
+  }
+
+  .modal__meta :global(dt) {
+    color: var(--ink-dim);
+    font-size: 11.4px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .modal__meta :global(dd) {
+    margin: 5px 0 0;
+    color: var(--ink);
+    font-family: 'Poppins', sans-serif;
+    font-size: 14.4px;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  .modal__block {
+    margin-top: 26px;
+  }
+
+  .modal__block h4 {
+    font-size: 15.5px;
+    margin-bottom: 13px;
+  }
+
+  .modal__features {
+    display: grid;
+    gap: 9px;
+  }
+
+  .modal__features :global(li) {
+    position: relative;
+    padding-left: 26px;
+    color: var(--ink-soft);
+    font-size: 14.4px;
+    line-height: 1.6;
+  }
+
+  .modal__features :global(li)::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--orange);
+  }
+
+  .modal__action {
+    justify-self: start;
+  }
+
+  /* En una columna la foto ya no puede quedarse fija: vuelve a desplazarse todo
+     el diálogo y el visor recupera una altura propia. */
+  @media (max-width: 880px) {
+    .modal__dialog {
+      display: block;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .modal__body {
+      grid-template-columns: 1fr;
+    }
+
+    .modal__media {
+      overflow: visible;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .viewer {
+      flex: none;
+      aspect-ratio: 16 / 9;
+    }
+
+    .modal__info {
+      overflow: visible;
+      padding: 26px 22px 30px;
+    }
+
+    .modal__meta {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .modal__results {
+      grid-template-columns: 1fr;
+    }
+
+    .thumbs {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>
+
+<script>
+  interface Shot {
+    caption: string;
+    src?: string;
+    width?: number;
+    height?: number;
+  }
+
+  // Espejo de `Project` en src/data/projects.ts: los campos que pueden faltar son
+  // opcionales aquí también, y el modal omite el bloque en vez de pintar «undefined».
+  interface Project {
+    slug: string;
+    name: string;
+    category: string;
+    tagline: string;
+    accent: string;
+    cover?: string;
+    year?: string;
+    duration?: string;
+    team?: string;
+    client?: string;
+    status?: string;
+    problem?: string;
+    solution?: string;
+    outcome?: string;
+    features: string[];
+    stack: string[];
+    results?: { value: string; label: string }[];
+    shots: Shot[];
+  }
+
+  const dataEl = document.getElementById('caseData');
+  const projects: Project[] = dataEl ? JSON.parse(dataEl.textContent || '[]') : [];
+  const byId = new Map(projects.map((p) => [p.slug, p]));
+
+  const modal = document.getElementById('prjModal');
+  const dialog = modal?.querySelector<HTMLElement>('.modal__dialog') ?? null;
+  const viewer = document.getElementById('modalViewer');
+  const thumbs = document.getElementById('modalThumbs');
+  const closeBtn = document.getElementById('modalClose');
+
+  let lastFocused: HTMLElement | null = null;
+  let activeProject: Project | null = null;
+
+  const esc = (value: string) =>
+    value.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch] as string);
+
+  function shotMarkup(shot: Shot, name: string) {
+    if (shot.src) {
+      // width/height explícitos: el visor no da un salto de layout al cambiar de captura.
+      const size = shot.width && shot.height ? ` width="${shot.width}" height="${shot.height}"` : '';
+      return `<img src="${esc(shot.src)}" alt="${esc(name)} — ${esc(shot.caption)}"${size} decoding="async" />`;
+    }
+    return `
+      <div class="shot-ph">
+        <div class="shot-ph__bars"><i></i><i></i><i></i><i></i></div>
+        <p class="shot-ph__caption">${esc(shot.caption)}</p>
+        <p class="shot-ph__note">Captura pendiente de publicar</p>
+      </div>`;
+  }
+
+  function showShot(index: number) {
+    if (!activeProject || !viewer || !thumbs) return;
+    const shot = activeProject.shots[index];
+    if (!shot) return;
+
+    viewer.innerHTML = shotMarkup(shot, activeProject.name);
+    thumbs.querySelectorAll<HTMLElement>('.thumb').forEach((el, i) => {
+      el.dataset.active = String(i === index);
+    });
+  }
+
+  function fill(project: Project) {
+    activeProject = project;
+
+    const set = (id: string, value: string) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    };
+
+    set('modalTitle', project.name);
+    set('modalTagline', project.tagline);
+
+    dialog?.style.setProperty('--accent', project.accent);
+
+    // Categoría y estado van bajo las miniaturas, no en la columna de texto: así
+    // no se pierden al desplazarla. Por eso tampoco se repiten en `modalMeta`.
+    const badges = document.getElementById('modalBadges');
+    if (badges) {
+      badges.innerHTML = [
+        project.category ? `<span class="modal__badge">${esc(project.category)}</span>` : '',
+        project.status
+          ? `<span class="modal__badge modal__badge--status">${esc(project.status)}</span>`
+          : '',
+      ].join('');
+    }
+
+    const results = document.getElementById('modalResults');
+    if (results) {
+      // `?? []` no es defensa de más: un caso sin `results` reventaba el modal
+      // entero, y el fallo era mudo porque el build no verifica tipos.
+      const medibles = project.results ?? [];
+      results.innerHTML = medibles
+        .map((r) => `<div><strong>${esc(r.value)}</strong><small>${esc(r.label)}</small></div>`)
+        .join('');
+      // Sin métricas verificadas no se deja el contenedor vacío ocupando espacio.
+      results.hidden = medibles.length === 0;
+    }
+
+    // Caso de estudio en el formato que pide la guía de contenido. Cada bloque se
+    // pinta solo si el dato existe: un caso a medio documentar se muestra a medias,
+    // no se rellena.
+    const kase = document.getElementById('modalCase');
+    if (kase) {
+      kase.innerHTML = (
+        [
+          ['Problema', project.problem],
+          ['Qué construimos', project.solution],
+          ['Resultado', project.outcome],
+        ] as [string, string | undefined][]
+      )
+        .filter(([, text]) => Boolean(text))
+        .map(([label, text]) => `<section><h4>${esc(label)}</h4><p>${esc(text as string)}</p></section>`)
+        .join('');
+      kase.hidden = kase.innerHTML === '';
+    }
+
+    const meta = document.getElementById('modalMeta');
+    if (meta) {
+      // Sin «Estado» ni «Categoría»: ahora son las etiquetas bajo las miniaturas.
+      const rows: [string, string | undefined][] = [
+        ['Tiempo de desarrollo', project.duration],
+        ['Año de entrega', project.year],
+        ['Cliente', project.client],
+        ['Equipo asignado', project.team],
+      ];
+      meta.innerHTML = rows
+        .filter(([, v]) => Boolean(v))
+        .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v as string)}</dd></div>`)
+        .join('');
+      // Al quitarle dos filas, esta tabla puede quedarse vacía: sin esto se vería
+      // una línea suelta, porque el borde y el fondo son suyos, no de las filas.
+      meta.hidden = meta.innerHTML === '';
+    }
+
+    const features = document.getElementById('modalFeatures');
+    if (features) features.innerHTML = project.features.map((f) => `<li>${esc(f)}</li>`).join('');
+
+    if (thumbs) {
+      thumbs.innerHTML = project.shots
+        .map((shot, i) =>
+          shot.src
+            ? `<button class="thumb" type="button" data-index="${i}" aria-label="${esc(shot.caption)}"><img src="${esc(shot.src)}" alt="" /></button>`
+            : `<button class="thumb" type="button" data-index="${i}" aria-label="${esc(shot.caption)}"><span>${esc(shot.caption)}</span></button>`
+        )
+        .join('');
+    }
+
+    showShot(0);
+  }
+
+  function openModal(id: string) {
+    const project = byId.get(id);
+    if (!project || !modal) return;
+
+    lastFocused = document.activeElement as HTMLElement;
+    fill(project);
+    modal.dataset.open = 'true';
+    document.body.style.overflow = 'hidden';
+    closeBtn?.focus();
+  }
+
+  function closeModal() {
+    if (!modal || modal.dataset.open !== 'true') return;
+    modal.dataset.open = 'false';
+    document.body.style.overflow = '';
+    lastFocused?.focus();
+  }
+
+  // "Ver caso completo" desde la grilla de casos de estudio abre el mismo modal.
+  document.querySelectorAll<HTMLElement>('[data-open-project]').forEach((link) =>
+    link.addEventListener('click', (event) => {
+      const slug = link.dataset.openProject;
+      if (!slug || !byId.has(slug)) return;
+      event.preventDefault();
+      openModal(slug);
+    })
+  );
+
+  thumbs?.addEventListener('click', (event) => {
+    const btn = (event.target as HTMLElement).closest<HTMLElement>('.thumb');
+    if (btn?.dataset.index) showShot(Number(btn.dataset.index));
+  });
+
+  modal?.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('[data-close]')) closeModal();
+  });
+
+  // Si una imagen real falla, se sustituye por el placeholder.
+  modal?.addEventListener(
+    'error',
+    (event) => {
+      const img = event.target as HTMLElement;
+      if (img.tagName !== 'IMG' || !activeProject) return;
+      const host = img.parentElement;
+      if (!host) return;
+      const index = Number(
+        thumbs?.querySelector<HTMLElement>('.thumb[data-active="true"]')?.dataset.index ?? 0
+      );
+      const shot = activeProject.shots[index];
+      if (host.id === 'modalViewer' && shot) {
+        host.innerHTML = shotMarkup({ caption: shot.caption }, activeProject.name);
+      } else {
+        img.remove();
+      }
+    },
+    true
+  );
+
+  document.addEventListener('keydown', (event) => {
+    if (modal?.dataset.open !== 'true') return;
+
+    if (event.key === 'Escape') {
+      closeModal();
+      return;
+    }
+
+    if (event.key !== 'Tab' || !dialog) return;
+
+    const focusables = dialog.querySelectorAll<HTMLElement>(
+      'button, a[href], [tabindex]:not([tabindex="-1"])'
+    );
+    if (!focusables.length) return;
+
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+</script>

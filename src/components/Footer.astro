@@ -1,5 +1,10 @@
 ---
-import { BUSINESS, SOCIALS, SECTIONS, LEGAL, SITE_URL } from '../consts';
+/**
+ * ⚠️ Se retiró la columna de newsletter: prometía un envío mensual con casos
+ * reales que hoy no existe, y el formulario solo confirmaba en el cliente. Si
+ * algún día hay boletín, vuelve a añadirla conectada a un endpoint real.
+ */
+import { BUSINESS, SOCIALS, SECTIONS, LEGAL, SITE_URL, pendiente } from '../consts';
 import Logo from './Logo.astro';
 
 const year = new Date().getFullYear();
@@ -9,11 +14,11 @@ const columns = [
   {
     title: 'Servicios',
     links: [
-      { label: 'Páginas web corporativas', href: SECTIONS.servicios },
-      { label: 'Aplicaciones web y SaaS', href: SECTIONS.servicios },
-      { label: 'Sistemas a medida', href: SECTIONS.servicios },
-      { label: 'Landing pages de trading', href: SECTIONS.servicios },
-      { label: 'E-commerce y pagos', href: SECTIONS.servicios },
+      { label: 'Software a medida', href: SECTIONS.servicios },
+      { label: 'Automatización con IA', href: SECTIONS.servicios },
+      { label: 'Infraestructura y operación', href: SECTIONS.servicios },
+      { label: 'Aplicaciones móviles', href: SECTIONS.servicios },
+      { label: 'ERP y sistemas de gestión', href: SECTIONS.servicios },
       { label: 'Soporte y mantenimiento', href: SECTIONS.mantenimiento },
     ],
   },
@@ -21,12 +26,11 @@ const columns = [
     title: 'Empresa',
     links: [
       { label: 'Nosotros', href: SECTIONS.nosotros },
-      { label: 'Casos de estudio', href: SECTIONS.proyectos },
-      { label: 'Galería de proyectos', href: SECTIONS.galeria },
+      { label: 'Casos', href: SECTIONS.proyectos },
       { label: 'Cómo trabajamos', href: SECTIONS.proceso },
-      { label: 'Portal del cliente', href: SECTIONS.portal },
-      { label: 'Equipo', href: SECTIONS.equipo },
+      { label: 'Seguimiento del proyecto', href: SECTIONS.portal },
       { label: 'Preguntas frecuentes', href: SECTIONS.faq },
+      { label: 'Contacto', href: SECTIONS.contacto },
     ],
   },
 ];
@@ -39,27 +43,35 @@ const columns = [
         <Logo variant="dark" />
       </a>
       <p>
-        Fábrica de software en Lima. Construimos páginas web, aplicaciones y sistemas a medida para
-        empresas que necesitan que la tecnología acompañe su crecimiento.
+        Fábrica de software en Lima. Construimos software a medida, automatizaciones con IA,
+        infraestructura y ERP para empresas de Perú y Latinoamérica.
       </p>
       <ul class="footer__contact">
         <li><a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a></li>
-        <li><a href={`tel:${BUSINESS.phone}`}>{BUSINESS.phoneDisplay}</a></li>
-        <li>{BUSINESS.address.street}, {BUSINESS.address.district} · {BUSINESS.address.city}</li>
+        {
+          !pendiente(BUSINESS.phone) && (
+            <li>
+              <a href={`tel:${BUSINESS.phone}`}>{BUSINESS.phoneDisplay}</a>
+            </li>
+          )
+        }
+        <li>{BUSINESS.address.city}, Perú</li>
         <li>{BUSINESS.openingHoursDisplay}</li>
       </ul>
 
-      <ul class="footer__social" aria-label="Perfiles de Kovenza">
-        {
-          SOCIALS.map((social) => (
-            <li>
-              <a href={social.url} target="_blank" rel="noopener noreferrer">
-                {social.name}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+      {
+        SOCIALS.length > 0 && (
+          <ul class="footer__social" aria-label="Perfiles de Kovenza">
+            {SOCIALS.map((social) => (
+              <li>
+                <a href={social.url} target="_blank" rel="noopener noreferrer">
+                  {social.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
     </div>
 
     {
@@ -78,22 +90,21 @@ const columns = [
     }
 
     <div class="footer__col">
-      <h4>Newsletter</h4>
-      <p class="footer__news-text">
-        Una vez al mes: casos reales, buenas prácticas y aprendizajes de nuestros proyectos.
+      <h4>¿Empezamos?</h4>
+      <p class="footer__cta-text">
+        Cuéntanos qué necesitas y te respondemos en 24 horas con un diagnóstico inicial sin costo.
       </p>
-      <form class="footer__news" id="newsForm">
-        <input type="email" name="email" placeholder="Tu correo" aria-label="Tu correo" required />
-        <button type="submit" aria-label="Suscribirse">»</button>
-      </form>
-      <p class="footer__news-note" id="newsNote" role="status"></p>
+      <a class="btn btn--primary" href={SECTIONS.contacto}>
+        Escribir a Kovenza <span class="btn__arrow" aria-hidden="true">»</span>
+      </a>
     </div>
   </div>
 
   <div class="footer__bottom">
     <div class="container footer__bottom-inner">
       <p>
-        © {year} {BUSINESS.legalName} · RUC {BUSINESS.taxId}. Todos los derechos reservados.
+        © {year} {BUSINESS.legalName}{!pendiente(BUSINESS.taxId) && <> · RUC {BUSINESS.taxId}</>}.
+        Todos los derechos reservados.
       </p>
       <ul>
         <li><a href={LEGAL.privacidad}>Política de privacidad</a></li>
@@ -137,7 +148,7 @@ const columns = [
   }
 
   .footer__contact a:hover {
-    color: var(--violet-soft);
+    color: var(--accent-soft);
   }
 
   .footer__social {
@@ -157,8 +168,8 @@ const columns = [
   }
 
   .footer__social a:hover {
-    border-color: var(--violet);
-    color: var(--violet-soft);
+    border-color: var(--accent);
+    color: var(--accent-soft);
   }
 
   .footer__col h4 {
@@ -169,6 +180,8 @@ const columns = [
     padding-bottom: 12px;
   }
 
+  /* Mismo guion naranja que llevan los eyebrow de las secciones: cierra la
+     página con la marca con la que se abre. */
   .footer__col h4::after {
     content: '';
     position: absolute;
@@ -176,7 +189,7 @@ const columns = [
     bottom: 0;
     width: 34px;
     height: 2px;
-    background: var(--violet);
+    background: var(--orange);
   }
 
   .footer__col ul {
@@ -190,62 +203,14 @@ const columns = [
   }
 
   .footer__col a:hover {
-    color: var(--violet-soft);
+    color: var(--accent-soft);
     padding-left: 5px;
   }
 
-  .footer__news-text {
+  .footer__cta-text {
     font-size: 14.2px;
     line-height: 1.7;
-    margin-bottom: 16px;
-  }
-
-  .footer__news {
-    display: flex;
-    gap: 8px;
-  }
-
-  .footer__news input {
-    flex: 1;
-    min-width: 0;
-    padding: 12px 14px;
-    border: 1px solid var(--line-dark);
-    border-radius: var(--radius-sm);
-    background: rgba(255, 255, 255, 0.06);
-    color: #fff;
-    font-family: inherit;
-    font-size: 14px;
-  }
-
-  .footer__news input::placeholder {
-    color: var(--on-dark-dim);
-  }
-
-  .footer__news input:focus {
-    outline: none;
-    border-color: var(--violet);
-  }
-
-  .footer__news button {
-    flex: none;
-    width: 46px;
-    border-radius: var(--radius-sm);
-    background: var(--violet);
-    color: #fff;
-    font-size: 17px;
-    letter-spacing: -0.1em;
-    transition: background 0.25s var(--ease);
-  }
-
-  .footer__news button:hover {
-    background: var(--violet-deep);
-  }
-
-  .footer__news-note {
-    margin-top: 10px;
-    min-height: 18px;
-    font-size: 13.2px;
-    color: #7ee7a8;
+    margin-bottom: 18px;
   }
 
   .footer__bottom {
@@ -268,7 +233,7 @@ const columns = [
   }
 
   .footer__bottom-inner a:hover {
-    color: var(--violet-soft);
+    color: var(--accent-soft);
   }
 
   @media (max-width: 980px) {
@@ -289,25 +254,3 @@ const columns = [
     }
   }
 </style>
-
-<script>
-  const newsForm = document.getElementById('newsForm') as HTMLFormElement | null;
-  const newsNote = document.getElementById('newsNote');
-
-  newsForm?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const input = newsForm.querySelector('input') as HTMLInputElement;
-    if (!input.checkValidity()) {
-      if (newsNote) {
-        newsNote.style.color = '#bc92cd';
-        newsNote.textContent = 'Ingresa un correo válido.';
-      }
-      return;
-    }
-    if (newsNote) {
-      newsNote.style.color = '#7ee7a8';
-      newsNote.textContent = '¡Listo! Te sumamos a la lista.';
-    }
-    newsForm.reset();
-  });
-</script>

@@ -1,20 +1,20 @@
 ---
 import LegalPage from '../layouts/LegalPage.astro';
-import { BUSINESS, SITE } from '../consts';
+import { BUSINESS, SITE, pendiente } from '../consts';
 ---
 
 <LegalPage
   title="Política de Privacidad | Kovenza"
   description="Cómo Kovenza recoge, usa y protege los datos personales que nos dejas en el formulario de contacto, conforme a la Ley N° 29733 de Protección de Datos Personales."
   heading="Política de Privacidad"
-  updated="24 de julio de 2026"
+  updated="31 de julio de 2026"
 >
   <p>
-    Esta política explica qué datos personales recoge <strong>{BUSINESS.legalName}</strong> (RUC
-    {BUSINESS.taxId}), con domicilio en {BUSINESS.address.street}, {BUSINESS.address.district},
-    {BUSINESS.address.city}, a través del sitio {SITE.name}, con qué finalidad los trata y qué
-    derechos tienes sobre ellos. Se rige por la Ley N° 29733, Ley de Protección de Datos Personales,
-    y su reglamento.
+    Esta política explica qué datos personales recoge <strong>{BUSINESS.legalName}</strong>{
+      !pendiente(BUSINESS.taxId) && <> (RUC {BUSINESS.taxId})</>
+    }, con domicilio en {BUSINESS.address.city}, Perú, a través del sitio {SITE.name}, con qué
+    finalidad los trata y qué derechos tienes sobre ellos. Se rige por la Ley N° 29733, Ley de
+    Protección de Datos Personales, y su reglamento.
   </p>
 
   <h2>1. Qué datos recogemos</h2>
@@ -39,8 +39,7 @@ import { BUSINESS, SITE } from '../consts';
   </ul>
   <p>
     No usamos tus datos para enviarte comunicaciones comerciales distintas a las relacionadas con tu
-    consulta, salvo que te suscribas expresamente al boletín. En ese caso, cada correo incluye un
-    enlace de baja.
+    consulta. No hay boletín ni lista de difusión.
   </p>
 
   <h2>3. Con quién los compartimos</h2>

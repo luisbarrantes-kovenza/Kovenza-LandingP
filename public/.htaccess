@@ -1,0 +1,108 @@
+# ---------------------------------------------------------------------------
+# Kovenza — configuración de servidor para hosting Apache (cPanel, Hostinger,
+# Plesk, SiteGround...). Se copia sola a dist/ en cada `npm run build`.
+#
+# Sube el CONTENIDO del zip dentro de public_html/, no la carpeta.
+#
+# Si el hosting es Nginx, Netlify, Vercel o Cloudflare Pages, este archivo se
+# ignora sin causar daño: allí las mismas reglas se configuran en el panel.
+# ---------------------------------------------------------------------------
+
+# El sitio se genera con `build.format: 'file'` y `trailingSlash: 'never'`:
+# /privacidad se sirve desde privacidad.html. MultiViews haría su propia
+# negociación de contenido y pelearía con las reglas de abajo.
+Options -MultiViews
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # --- 1. HTTPS obligatorio -------------------------------------------------
+  # ⚠️ Actívalo SOLO cuando el certificado SSL ya esté emitido. Si el dominio
+  # todavía no tiene SSL, esto provoca un bucle de redirección: comenta las
+  # tres líneas hasta que el certificado esté listo.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  # --- 2. www → apex --------------------------------------------------------
+  # Una sola versión canónica del dominio. Las canónicas del HTML apuntan a
+  # https://kovenza.pe (sin www), así que el 301 va en esta dirección.
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
+  # --- 3. URLs limpias, una sola forma por página ---------------------------
+  # /index.html → /
+  RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+  RewriteRule ^ / [R=301,L]
+
+  # /privacidad.html → /privacidad
+  RewriteCond %{THE_REQUEST} \s/+(.+?)\.html[\s?] [NC]
+  RewriteRule ^ /%1 [R=301,L]
+
+  # /privacidad/ → /privacidad  (trailingSlash: 'never'), sin tocar carpetas reales
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.+?)/$ /$1 [R=301,L]
+
+  # /privacidad sirve privacidad.html sin cambiar la URL de la barra
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+?)/?$ $1.html [L]
+</IfModule>
+
+# --- 4. Compresión ----------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml
+  AddOutputFilterByType DEFLATE application/javascript application/x-javascript
+  AddOutputFilterByType DEFLATE application/json application/xml image/svg+xml
+</IfModule>
+
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/css application/javascript image/svg+xml
+</IfModule>
+
+# --- 5. Caché ---------------------------------------------------------------
+# Los assets de /_astro/ y las fuentes llevan hash o no cambian nunca: un año.
+# El HTML no se cachea, para que un deploy se vea al instante.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault                      "access plus 1 hour"
+  ExpiresByType text/html             "access plus 0 seconds"
+  ExpiresByType text/css              "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType font/woff2            "access plus 1 year"
+  ExpiresByType image/webp            "access plus 1 year"
+  ExpiresByType image/png             "access plus 1 year"
+  ExpiresByType image/svg+xml         "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(woff2|css|js)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+
+  # --- 6. Cabeceras de seguridad -------------------------------------------
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+
+  # HSTS: descoméntalo cuando lleves unas semanas sirviendo todo por HTTPS sin
+  # incidentes. Los navegadores lo recuerdan durante un año y no hay forma
+  # rápida de revertirlo si algo queda en http.
+  # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
+
+# --- 7. Tipos MIME que algunos servidores no traen configurados -------------
+<IfModule mod_mime.c>
+  AddType font/woff2 .woff2
+  AddType image/webp .webp
+  AddType image/svg+xml .svg
+</IfModule>
+
+# --- 8. No listar el contenido de las carpetas ------------------------------
+Options -Indexes

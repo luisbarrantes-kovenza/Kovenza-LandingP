@@ -20,11 +20,11 @@ import { fileURLToPath } from 'node:url';
 const W = 1200;
 const H = 630;
 
-// Paleta de marca: 0F153A (índigo), 844CAD (violeta) y BC92CD (lavanda).
-const NAVY = [0x0f, 0x15, 0x3a];
-const NAVY_DEEP = [0x07, 0x0a, 0x22];
-const CRIMSON = [0x84, 0x4c, 0xad];
-const LAVENDER = [0xbc, 0x92, 0xcd];
+// Paleta de marca: 1C1640 (índigo de fondo), FF4F92 (magenta) y FF8AB8 (rosa).
+const NAVY = [0x1c, 0x16, 0x40];
+const NAVY_DEEP = [0x11, 0x0c, 0x26];
+const CRIMSON = [0xff, 0x4f, 0x92];
+const LAVENDER = [0xff, 0x8a, 0xb8];
 const WHITE = [0xff, 0xff, 0xff];
 
 /* --------------------------------------------------------------------------

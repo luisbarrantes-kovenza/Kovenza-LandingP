@@ -1,10 +1,18 @@
 ---
 /**
- * Cierre: CTA final + señales de legitimidad (razón social, RUC, dirección
- * física, horario) y disponibilidad real, que la guía recomienda para crear
- * urgencia honesta en lugar de un contador falso.
+ * Cierre: CTA final + señales de legitimidad (razón social, RUC, ubicación,
+ * horario).
+ *
+ * ⚠️ Se retiró el aviso de «quedan 2 cupos para setiembre»: era una urgencia
+ * fabricada. Si alguna vez la disponibilidad real es un dato que quieras dar,
+ * ponlo aquí, pero que sea cierto.
+ *
+ * Teléfono, WhatsApp y RUC solo se muestran cuando están configurados en
+ * `consts.ts`; mientras sean placeholders, la fila no se pinta.
  */
-import { BUSINESS, METRICS, LEGAL } from '../consts';
+import { BUSINESS, LEGAL, pendiente, whatsappUrl } from '../consts';
+
+const whatsapp = whatsappUrl('Hola Kovenza, quiero cotizar un proyecto. Necesito: ');
 
 const info = [
   {
@@ -14,16 +22,33 @@ const info = [
     icon: 'M4 6h16v12H4zm1.6 1.4 6.4 4.6 6.4-4.6',
     stroke: true,
   },
+  ...(pendiente(BUSINESS.phone)
+    ? []
+    : [
+        {
+          label: 'Llámanos',
+          value: BUSINESS.phoneDisplay,
+          href: `tel:${BUSINESS.phone}`,
+          icon: 'M6.6 4h3l1.4 3.5-2 1.4a11 11 0 0 0 5.1 5.1l1.4-2 3.5 1.4v3c0 .8-.7 1.5-1.5 1.4A14.5 14.5 0 0 1 5.2 5.5C5.1 4.7 5.8 4 6.6 4',
+          stroke: false,
+        },
+      ]),
+  ...(whatsapp
+    ? [
+        {
+          label: 'WhatsApp',
+          value: 'Escríbenos por WhatsApp',
+          href: whatsapp,
+          icon: 'M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2m0 2a8 8 0 1 1-4.1 14.9l-.3-.2-2.6.7.7-2.5-.2-.3A8 8 0 0 1 12 4',
+          stroke: false,
+        },
+      ]
+    : []),
   {
-    label: 'Llámanos o WhatsApp',
-    value: BUSINESS.phoneDisplay,
-    href: `tel:${BUSINESS.phone}`,
-    icon: 'M6.6 4h3l1.4 3.5-2 1.4a11 11 0 0 0 5.1 5.1l1.4-2 3.5 1.4v3c0 .8-.7 1.5-1.5 1.4A14.5 14.5 0 0 1 5.2 5.5C5.1 4.7 5.8 4 6.6 4',
-  },
-  {
-    label: 'Oficina',
-    value: `${BUSINESS.address.street}, ${BUSINESS.address.district} · ${BUSINESS.address.city}, Perú`,
+    label: 'Dónde estamos',
+    value: `${BUSINESS.address.city}, Perú · trabajamos con clientes en toda LATAM`,
     icon: 'M12 3a6 6 0 0 1 6 6c0 4.2-6 12-6 12S6 13.2 6 9a6 6 0 0 1 6-6m0 3.8A2.2 2.2 0 1 0 12 11a2.2 2.2 0 0 0 0-4.2',
+    stroke: false,
   },
   {
     label: 'Horario de atención',
@@ -33,14 +58,15 @@ const info = [
   },
 ];
 
+/** Mismos frentes que `data/services.ts`, en el mismo orden. */
 const projectTypes = [
-  'Página web corporativa',
-  'Aplicación web / SaaS',
-  'Sistema a medida (ERP, CRM)',
-  'Landing page de trading',
-  'E-commerce',
-  'Integración / API / Soporte',
-  'Plan de mantenimiento',
+  'Software a medida',
+  'Automatización con IA',
+  'Infraestructura y operación',
+  'Aplicación móvil',
+  'ERP o sistema de gestión',
+  'Soporte y mantenimiento',
+  'Todavía no lo tengo claro',
 ];
 ---
 
@@ -48,16 +74,12 @@ const projectTypes = [
   <div class="container contact__grid">
     <div class="contact__aside" data-reveal>
       <p class="eyebrow">Contacto</p>
-      <h2 class="section-title">Cuéntanos tu proyecto y te respondemos en 24 horas</h2>
+      <h2 class="section-title">
+        Cuéntanos tu proyecto y te respondemos <span class="hl">en 24 horas</span>
+      </h2>
       <p class="contact__lead">
         Recibirás un diagnóstico inicial sin costo y, si hay encaje, una propuesta con alcance,
         plazos y precio cerrado en un máximo de 72 horas.
-      </p>
-
-      <p class="contact__availability">
-        <span class="contact__pulse" aria-hidden="true"></span>
-        Quedan <strong>{METRICS.openSlots} cupos</strong> para iniciar proyectos en
-        {METRICS.availability}
       </p>
 
       <ul class="contact__info">
@@ -86,8 +108,8 @@ const projectTypes = [
       </ul>
 
       <p class="contact__legal">
-        {BUSINESS.legalName} · RUC {BUSINESS.taxId}. Trabajamos con contrato firmado y NDA
-        disponible desde la primera reunión. Consulta nuestra
+        {BUSINESS.legalName}{!pendiente(BUSINESS.taxId) && <> · RUC {BUSINESS.taxId}</>}. Trabajamos
+        con contrato firmado y NDA disponible desde la primera reunión. Consulta nuestra
         <a href={LEGAL.privacidad}>política de privacidad</a>.
       </p>
     </div>
@@ -222,8 +244,8 @@ const projectTypes = [
     width: 44px;
     height: 44px;
     border-radius: var(--radius);
-    background: var(--paper-tint);
-    color: var(--violet);
+    background: var(--chip);
+    color: var(--chip-ink);
   }
 
   .contact__info small {
@@ -245,7 +267,7 @@ const projectTypes = [
   }
 
   .contact__info a:hover {
-    color: var(--violet);
+    color: var(--accent);
   }
 
   /* Formulario ------------------------------------------------------------ */
@@ -256,7 +278,7 @@ const projectTypes = [
     padding: 34px;
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    background: #fff;
+    background: var(--surface);
     box-shadow: var(--shadow);
   }
 
@@ -307,16 +329,16 @@ const projectTypes = [
   .field select:focus,
   .field textarea:focus {
     outline: none;
-    background: #fff;
-    border-color: var(--violet);
-    box-shadow: 0 0 0 3px var(--violet-ghost);
+    background: var(--surface);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-ghost);
   }
 
   .field input[aria-invalid='true'],
   .field select[aria-invalid='true'],
   .field textarea[aria-invalid='true'] {
-    border-color: var(--violet);
-    background: #fff5f7;
+    border-color: var(--accent);
+    background: var(--accent-ghost);
   }
 
   .check {
@@ -328,66 +350,19 @@ const projectTypes = [
 
   .check input {
     margin-top: 4px;
-    accent-color: var(--violet);
+    accent-color: var(--accent);
     width: 16px;
     height: 16px;
     flex: none;
   }
 
   .check a {
-    color: var(--violet);
+    color: var(--accent);
     font-weight: 600;
     border-bottom: 1px solid currentColor;
   }
 
-  /* Legitimidad y disponibilidad ------------------------------------------ */
-
-  .contact__availability {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 22px;
-    padding: 10px 18px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-pill);
-    background: var(--paper-soft);
-    font-size: 14px;
-  }
-
-  .contact__availability strong {
-    color: var(--ink);
-    font-weight: 600;
-  }
-
-  .contact__pulse {
-    position: relative;
-    flex: none;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #22c55e;
-  }
-
-  .contact__pulse::after {
-    content: '';
-    position: absolute;
-    inset: -5px;
-    border-radius: 50%;
-    border: 1px solid rgba(34, 197, 94, 0.5);
-    animation: ping 2.4s var(--ease) infinite;
-  }
-
-  @keyframes ping {
-    0% {
-      transform: scale(0.7);
-      opacity: 1;
-    }
-    70%,
-    100% {
-      transform: scale(1.35);
-      opacity: 0;
-    }
-  }
+  /* Legitimidad ------------------------------------------------------------ */
 
   .contact__legal {
     margin-top: 26px;
@@ -399,7 +374,7 @@ const projectTypes = [
   }
 
   .contact__legal a {
-    color: var(--violet);
+    color: var(--accent);
     font-weight: 500;
     border-bottom: 1px solid currentColor;
   }
@@ -419,7 +394,7 @@ const projectTypes = [
   }
 
   .form__note[data-state='error'] {
-    color: var(--violet);
+    color: var(--accent);
   }
 
   @media (max-width: 980px) {

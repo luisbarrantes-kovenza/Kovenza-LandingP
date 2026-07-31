@@ -1,193 +1,108 @@
 ---
+/**
+ * Hero a sangre completa: una imagen de fondo por slide, velo oscuro encima y
+ * el mensaje centrado con una sola llamada a la acción.
+ *
+ * Cambió la ESTRUCTURA, no el mensaje: antes era una rejilla de dos columnas con
+ * un mockup de código a la derecha. Ahora el fondo es una pantalla de producto
+ * —plataforma web, panel analítico, sistema de gestión— y el texto va centrado
+ * encima, como en la referencia.
+ *
+ * ⚠️ Las imágenes de `/ui/` son ILUSTRACIONES de interfaz, no capturas de
+ * clientes: maquetas abstractas sin marca ni datos. Van con `alt=""` porque no
+ * aportan información, solo ambiente. Las capturas reales de producto viven en
+ * la sección de casos y en la galería.
+ *
+ * El primer slide es el LCP de la página: su imagen va `eager` con
+ * `fetchpriority="high"`; las otras dos, `lazy`. Es la fotografía de
+ * `/img/background-home.webp` (el PNG original de 1.7 MB se convirtió a WebP de
+ * 82 KB y se guardó fuera de `public/`, en `IMAGENES/originales/`).
+ *
+ * Nota sobre qué imagen va en cada sitio: bajo el velo la legibilidad no
+ * importa, así que aquí van la foto y las maquetas más oscuras; en la rejilla de
+ * «Nosotros» —donde se ven en miniatura— las de más contraste.
+ */
 const slides = [
   {
     eyebrow: 'Bienvenido a',
     eyebrowBrand: 'Kovenza',
     eyebrowRest: 'Software Factory',
-    title: ['Construimos el', 'software que mueve', 'tu negocio'],
-    text: 'Diseñamos y desarrollamos páginas web, aplicaciones y sistemas a medida. Código propio, entregas por sprints y soporte que no desaparece después del lanzamiento.',
+    title: ['Construimos el software', 'que mueve tu negocio'],
+    text: 'Software a medida, automatización con IA, infraestructura y ERP. El código es tuyo, entregas cada dos semanas y soporte que no desaparece después del lanzamiento.',
     primary: { label: 'Ver servicios', href: '#servicios' },
-    secondary: { label: 'Nuestros proyectos', href: '#proyectos' },
-    visual: 'code',
+    image: '/img/background-home.webp',
+    width: 1536,
+    height: 1024,
   },
   {
-    eyebrow: 'Sistemas a medida',
+    eyebrow: 'Automatización con',
+    eyebrowBrand: 'inteligencia artificial',
+    eyebrowRest: 'aplicada a tu operación',
+    title: ['Que la IA se lleve el trabajo', 'que nadie quiere hacer'],
+    text: 'Clasificación de documentos, extracción de datos, respuestas automáticas y conexión entre sistemas que hoy no se hablan. Con registro auditable de cada ejecución.',
+    primary: { label: 'Automatizar un proceso', href: '#contacto' },
+    image: '/ui/ui-app-pedidos.webp',
+    width: 1280,
+    height: 800,
+  },
+  {
+    eyebrow: 'ERP y sistemas',
     eyebrowBrand: 'para',
     eyebrowRest: 'operaciones reales',
-    title: ['Apps web y ERP', 'hechos para tu', 'forma de trabajar'],
-    text: 'Facturación, inventarios, CRM, portales de clientes e integraciones con SUNAT y pasarelas de pago. Todo en un solo panel, accesible desde cualquier dispositivo.',
+    title: ['ERP hecho para', 'tu forma de trabajar'],
+    text: 'Inventarios, compras, facturación electrónica y reportería en un solo panel, con migración de tu data histórica y accesos por rol.',
     primary: { label: 'Cotizar sistema', href: '#contacto' },
-    secondary: { label: 'Cómo trabajamos', href: '#proceso' },
-    visual: 'dashboard',
-  },
-  {
-    eyebrow: 'Especialistas en',
-    eyebrowBrand: 'landing pages',
-    eyebrowRest: 'de trading',
-    title: ['Landings de trading', 'que convierten', 'visitas en leads'],
-    text: 'Embudos optimizados para brokers, academias y señales: métricas en vivo, calculadoras de riesgo, integración con CRM y tests A/B desde el día uno.',
-    primary: { label: 'Ver caso de éxito', href: '#proyectos' },
-    secondary: { label: 'Hablar con un experto', href: '#contacto' },
-    visual: 'trading',
+    image: '/ui/ui-panel-operacion.webp',
+    width: 1280,
+    height: 800,
   },
 ];
 ---
 
 <section class="hero" id="inicio" aria-label="Presentación">
-  <div class="hero__bg" aria-hidden="true">
-    <span class="hero__blob"></span>
-    <span class="dots hero__dots"></span>
-    <span class="hero__ring"></span>
-  </div>
-
   <div class="hero__track">
     {
       slides.map((slide, i) => (
         <article class="slide" data-slide={i} data-active={i === 0 ? 'true' : 'false'} aria-hidden={i !== 0}>
+          <img
+            class="slide__bg"
+            src={slide.image}
+            alt=""
+            width={slide.width}
+            height={slide.height}
+            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchpriority={i === 0 ? 'high' : undefined}
+            decoding="async"
+          />
+          <span class="slide__veil" aria-hidden="true" />
+
           <div class="container slide__inner">
-            <div class="slide__copy">
-              <p class="slide__eyebrow">
-                {slide.eyebrow} <strong>{slide.eyebrowBrand}</strong> {slide.eyebrowRest}
+            <p class="slide__eyebrow">
+              {slide.eyebrow} <strong>{slide.eyebrowBrand}</strong> {slide.eyebrowRest}
+            </p>
+            {/*
+              Solo el primer slide lleva el <h1>: una página debe tener uno y
+              solo uno. Los demás son <p> con la misma clase, así que se ven
+              idénticos sin romper la jerarquía de encabezados.
+            */}
+            {i === 0 ? (
+              <h1 class="slide__title">
+                {slide.title.map((line) => (
+                  <span>{line}</span>
+                ))}
+              </h1>
+            ) : (
+              <p class="slide__title" role="presentation">
+                {slide.title.map((line) => (
+                  <span>{line}</span>
+                ))}
               </p>
-              {/*
-                Solo el primer slide lleva el <h1>: una página debe tener uno y
-                solo uno. Los demás son <p> con la misma clase, así que se ven
-                idénticos sin romper la jerarquía de encabezados.
-              */}
-              {i === 0 ? (
-                <h1 class="slide__title">
-                  {slide.title.map((line) => (
-                    <span>{line}</span>
-                  ))}
-                </h1>
-              ) : (
-                <p class="slide__title" role="presentation">
-                  {slide.title.map((line) => (
-                    <span>{line}</span>
-                  ))}
-                </p>
-              )}
-              <p class="slide__text">{slide.text}</p>
-              <div class="slide__actions">
-                <a class="btn btn--primary" href={slide.primary.href}>
-                  {slide.primary.label} <span class="btn__arrow" aria-hidden="true">»</span>
-                </a>
-                <a class="btn btn--ghost" href={slide.secondary.href}>
-                  {slide.secondary.label}
-                </a>
-              </div>
-            </div>
-
-            <div class="slide__visual">
-              {slide.visual === 'code' && (
-                <div class="mock mock--code">
-                  <div class="mock__bar">
-                    <i /><i /><i />
-                    <span>checkout.service.ts</span>
-                  </div>
-                  <pre class="mock__code"><code><span class="c-key">export class</span> <span class="c-cls">CheckoutService</span> {'{'}
-  <span class="c-key">constructor</span>(<span class="c-key">private</span> api: <span class="c-cls">Gateway</span>) {'{}'}
-
-  <span class="c-fn">async</span> <span class="c-fn">pagar</span>(orden: <span class="c-cls">Orden</span>) {'{'}
-    <span class="c-key">const</span> intento = <span class="c-key">await</span> <span class="c-key">this</span>.api.crear({'{'}
-      monto: orden.total,
-      moneda: <span class="c-str">'PEN'</span>,
-      cuotas: <span class="c-num">12</span>,
-    {'}'});
-    <span class="c-key">return</span> intento.confirmar();
-  {'}'}
-{'}'}</code></pre>
-                  <div class="mock__badge">
-                    <strong>+120</strong>
-                    <span>despliegues al mes</span>
-                  </div>
-                </div>
-              )}
-
-              {slide.visual === 'dashboard' && (
-                <div class="mock mock--dash">
-                  <div class="mock__bar">
-                    <i /><i /><i />
-                    <span>panel.kovenza.com</span>
-                  </div>
-                  <div class="dash">
-                    <div class="dash__kpis">
-                      <div class="dash__kpi">
-                        <span>Ventas hoy</span>
-                        <strong>S/ 48,320</strong>
-                      </div>
-                      <div class="dash__kpi">
-                        <span>Órdenes</span>
-                        <strong>1,204</strong>
-                      </div>
-                      <div class="dash__kpi">
-                        <span>Stock crítico</span>
-                        <strong>17</strong>
-                      </div>
-                    </div>
-                    <div class="dash__chart">
-                      {[38, 62, 45, 78, 56, 90, 68, 84].map((h) => (
-                        <span style={`height:${h}%`} />
-                      ))}
-                    </div>
-                    <ul class="dash__rows">
-                      <li><span>Factura F001-2481</span><b>Emitida</b></li>
-                      <li><span>Orden de compra #7712</span><b>Aprobada</b></li>
-                      <li><span>Sincronización SUNAT</span><b>OK</b></li>
-                    </ul>
-                  </div>
-                </div>
-              )}
-
-              {slide.visual === 'trading' && (
-                <div class="mock mock--trade">
-                  <div class="mock__bar">
-                    <i /><i /><i />
-                    <span>BTC / USDT · 4H</span>
-                  </div>
-                  <div class="trade">
-                    <div class="trade__head">
-                      <div>
-                        <span>Conversión del embudo</span>
-                        <strong>12.8%</strong>
-                      </div>
-                      <p class="trade__delta">▲ 4.3% vs. mes anterior</p>
-                    </div>
-                    <svg class="trade__chart" viewBox="0 0 320 120" preserveAspectRatio="none" aria-hidden="true">
-                      <defs>
-                        <linearGradient id="tradeFill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stop-color="#844cad" stop-opacity="0.45" />
-                          <stop offset="100%" stop-color="#844cad" stop-opacity="0" />
-                        </linearGradient>
-                      </defs>
-                      <path
-                        d="M0 96 L40 82 L80 88 L120 60 L160 68 L200 40 L240 48 L280 22 L320 12 L320 120 L0 120 Z"
-                        fill="url(#tradeFill)"
-                      />
-                      <path
-                        d="M0 96 L40 82 L80 88 L120 60 L160 68 L200 40 L240 48 L280 22 L320 12"
-                        fill="none"
-                        stroke="#844cad"
-                        stroke-width="2.5"
-                        stroke-linejoin="round"
-                      />
-                    </svg>
-                    <div class="trade__candles">
-                      {[
-                        { h: 40, up: true },
-                        { h: 66, up: false },
-                        { h: 52, up: true },
-                        { h: 78, up: true },
-                        { h: 46, up: false },
-                        { h: 88, up: true },
-                        { h: 60, up: true },
-                      ].map((c) => (
-                        <span class={c.up ? 'is-up' : 'is-down'} style={`height:${c.h}%`} />
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
+            )}
+            <p class="slide__text">{slide.text}</p>
+            <div class="slide__actions">
+              <a class="btn btn--primary" href={slide.primary.href}>
+                {slide.primary.label} <span class="btn__arrow" aria-hidden="true">»</span>
+              </a>
             </div>
           </div>
         </article>
@@ -210,56 +125,10 @@ const slides = [
 <style>
   .hero {
     position: relative;
-    background: var(--indigo-800);
+    background: var(--indigo-900);
     color: var(--on-dark-soft);
     overflow: hidden;
     isolation: isolate;
-  }
-
-  .hero__bg {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-  }
-
-  .hero__bg::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(900px 420px at 88% 12%, rgba(132, 76, 173, 0.18), transparent 62%),
-      radial-gradient(700px 520px at 6% 92%, rgba(23, 64, 110, 0.75), transparent 60%);
-  }
-
-  .hero__blob {
-    position: absolute;
-    top: 60px;
-    left: 34px;
-    width: 78px;
-    height: 78px;
-    border-radius: 50%;
-    background: rgba(132, 76, 173, 0.55);
-    filter: blur(2px);
-  }
-
-  .hero__dots {
-    left: -18px;
-    bottom: 40px;
-    width: 190px;
-    height: 170px;
-    opacity: 0.5;
-  }
-
-  .hero__ring {
-    position: absolute;
-    top: 96px;
-    left: 90px;
-    width: 66px;
-    height: 66px;
-    border: 3px solid rgba(132, 76, 173, 0.5);
-    border-radius: 50% 50% 50% 6px;
-    transform: rotate(-18deg);
   }
 
   .hero__track {
@@ -269,6 +138,7 @@ const slides = [
   }
 
   .slide {
+    position: relative;
     grid-area: 1 / 1;
     opacity: 0;
     visibility: hidden;
@@ -280,13 +150,47 @@ const slides = [
     visibility: visible;
   }
 
+  .slide__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  /* Velo: la imagen es ambiente, el texto tiene que ganar siempre. El resplandor
+     magenta arriba a la derecha ata la foto a la paleta; el degradado vertical
+     mantiene el título y el párrafo sobre AA sin apagar del todo la imagen. */
+  .slide__veil {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(900px 460px at 82% 6%, rgba(255, 79, 146, 0.26), transparent 62%),
+      linear-gradient(
+        180deg,
+        rgba(17, 12, 38, 0.86) 0%,
+        rgba(17, 12, 38, 0.74) 45%,
+        rgba(17, 12, 38, 0.94) 100%
+      );
+  }
+
   .slide__inner {
+    position: relative;
+    z-index: 2;
     display: grid;
-    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 56px;
-    padding-block: clamp(60px, 8vw, 104px);
-    min-height: min(78vh, 640px);
+    justify-items: center;
+    align-content: center;
+    text-align: center;
+    min-height: min(72vh, 600px);
+    /* Abajo algo más que arriba: deja aire para los puntos del carrusel. */
+    padding-block: clamp(72px, 9vw, 112px) clamp(96px, 11vw, 132px);
+  }
+
+  /* `justify-items: center` dimensiona cada hijo a su max-content, así que sin
+     este tope el título o el párrafo se salen de la pantalla en móvil. */
+  .slide__inner > * {
+    max-width: 100%;
   }
 
   .slide__eyebrow {
@@ -299,20 +203,24 @@ const slides = [
     animation: rise 0.7s var(--ease) forwards;
   }
 
+  /* Naranja y no rosa: sobre la foto oscura del hero destaca más y evita que el
+     magenta del botón compita con la palabra resaltada de encima. */
   .slide__eyebrow strong {
-    color: var(--violet-soft);
+    color: var(--orange);
     font-weight: 600;
   }
 
   .slide__title {
     margin: 0;
+    max-width: 20ch;
     color: #fff;
     font-family: 'Poppins', sans-serif;
-    font-size: clamp(35px, 5.2vw, 62px);
+    font-size: clamp(32px, 5vw, 58px);
     font-weight: 800;
     letter-spacing: -0.02em;
-    line-height: 1.08;
+    line-height: 1.1;
     display: grid;
+    text-wrap: balance;
   }
 
   .slide__title span {
@@ -331,8 +239,8 @@ const slides = [
   }
 
   .slide__text {
-    max-width: 52ch;
-    margin-top: 22px;
+    max-width: 62ch;
+    margin-top: 20px;
     font-size: 16.5px;
     opacity: 0;
     animation: rise 0.7s var(--ease) 0.4s forwards;
@@ -341,8 +249,9 @@ const slides = [
   .slide__actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 16px;
-    margin-top: 36px;
+    margin-top: 34px;
     opacity: 0;
     animation: rise 0.7s var(--ease) 0.5s forwards;
   }
@@ -366,236 +275,6 @@ const slides = [
     }
   }
 
-  .slide__visual {
-    position: relative;
-    opacity: 0;
-    animation: rise 0.8s var(--ease) 0.25s forwards;
-  }
-
-  .slide[data-active='false'] .slide__visual {
-    animation: none;
-    opacity: 0;
-  }
-
-  /* Mockups --------------------------------------------------------------- */
-
-  .mock {
-    position: relative;
-    border-radius: var(--radius-lg);
-    background: #0a1f3a;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 40px 80px rgba(3, 12, 24, 0.55);
-    overflow: hidden;
-  }
-
-  .mock__bar {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding: 12px 16px;
-    background: rgba(255, 255, 255, 0.05);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .mock__bar i {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.22);
-  }
-
-  .mock__bar i:first-child {
-    background: var(--violet);
-  }
-
-  .mock__bar span {
-    margin-left: 10px;
-    color: var(--on-dark-dim);
-    font-size: 12.5px;
-    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
-  }
-
-  .mock__code {
-    margin: 0;
-    padding: 22px 24px 30px;
-    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
-    font-size: 13.5px;
-    line-height: 1.85;
-    color: #cfe0f2;
-    overflow-x: auto;
-  }
-
-  .c-key {
-    color: #bc92cd;
-  }
-  .c-cls {
-    color: #5fd0ff;
-  }
-  .c-fn {
-    color: #ffd166;
-  }
-  .c-str {
-    color: #7ee7a8;
-  }
-  .c-num {
-    color: #ffa07a;
-  }
-
-  .mock__badge {
-    position: absolute;
-    right: 18px;
-    bottom: 18px;
-    display: grid;
-    padding: 12px 18px;
-    border-radius: var(--radius);
-    background: var(--violet);
-    color: #fff;
-    box-shadow: 0 14px 30px rgba(132, 76, 173, 0.4);
-  }
-
-  .mock__badge strong {
-    font-family: 'Poppins', sans-serif;
-    font-size: 22px;
-    line-height: 1.1;
-  }
-
-  .mock__badge span {
-    font-size: 12px;
-    opacity: 0.9;
-  }
-
-  /* Dashboard */
-  .dash {
-    padding: 22px;
-    display: grid;
-    gap: 18px;
-  }
-
-  .dash__kpis {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-  }
-
-  .dash__kpi {
-    padding: 14px;
-    border-radius: var(--radius);
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    display: grid;
-    gap: 4px;
-  }
-
-  .dash__kpi span {
-    color: var(--on-dark-dim);
-    font-size: 11.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-
-  .dash__kpi strong {
-    color: #fff;
-    font-family: 'Poppins', sans-serif;
-    font-size: 18px;
-  }
-
-  .dash__chart {
-    display: flex;
-    align-items: flex-end;
-    gap: 10px;
-    height: 118px;
-    padding: 14px;
-    border-radius: var(--radius);
-    background: rgba(255, 255, 255, 0.04);
-  }
-
-  .dash__chart span {
-    flex: 1;
-    border-radius: 4px 4px 2px 2px;
-    background: linear-gradient(180deg, var(--violet-soft), var(--violet));
-    opacity: 0.85;
-  }
-
-  .dash__rows {
-    display: grid;
-    gap: 8px;
-  }
-
-  .dash__rows li {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 14px;
-    border-radius: var(--radius-sm);
-    background: rgba(255, 255, 255, 0.04);
-    font-size: 13px;
-  }
-
-  .dash__rows b {
-    color: #7ee7a8;
-    font-weight: 600;
-    font-size: 12px;
-  }
-
-  /* Trading */
-  .trade {
-    padding: 22px;
-    display: grid;
-    gap: 16px;
-  }
-
-  .trade__head {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 16px;
-  }
-
-  .trade__head span {
-    display: block;
-    color: var(--on-dark-dim);
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-  }
-
-  .trade__head strong {
-    color: #fff;
-    font-family: 'Poppins', sans-serif;
-    font-size: 30px;
-  }
-
-  .trade__delta {
-    color: #7ee7a8;
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  .trade__chart {
-    width: 100%;
-    height: 130px;
-  }
-
-  .trade__candles {
-    display: flex;
-    align-items: flex-end;
-    gap: 12px;
-    height: 84px;
-  }
-
-  .trade__candles span {
-    flex: 1;
-    border-radius: 3px;
-  }
-
-  .trade__candles .is-up {
-    background: rgba(126, 231, 168, 0.75);
-  }
-
-  .trade__candles .is-down {
-    background: rgba(132, 76, 173, 0.75);
-  }
-
   /* Controles ------------------------------------------------------------- */
 
   .hero__arrow {
@@ -616,8 +295,8 @@ const slides = [
   }
 
   .hero__arrow:hover {
-    background: var(--violet);
-    border-color: var(--violet);
+    background: var(--accent);
+    border-color: var(--accent);
   }
 
   .hero__arrow--prev {
@@ -631,7 +310,7 @@ const slides = [
   .hero__dots-nav {
     position: absolute;
     left: 50%;
-    bottom: 26px;
+    bottom: 34px;
     z-index: 3;
     display: flex;
     gap: 10px;
@@ -647,16 +326,14 @@ const slides = [
   }
 
   .hero__dots-nav button[data-active='true'] {
-    background: var(--violet);
-    border-color: var(--violet);
+    background: var(--accent);
+    border-color: var(--accent);
   }
 
   @media (max-width: 980px) {
     .slide__inner {
-      grid-template-columns: 1fr;
-      gap: 44px;
-      padding-block: 64px 92px;
       min-height: 0;
+      padding-block: 64px 96px;
     }
 
     .hero__arrow {
@@ -665,18 +342,8 @@ const slides = [
   }
 
   @media (max-width: 560px) {
-    .dash__kpis {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .dash__kpi:last-child {
-      display: none;
-    }
-
-    .mock__badge {
-      position: static;
-      margin: 0 18px 18px;
-      justify-items: start;
+    .slide__text {
+      font-size: 15.5px;
     }
   }
 </style>

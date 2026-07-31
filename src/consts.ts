@@ -1,20 +1,27 @@
 /**
  * Fuente única de verdad para SEO, datos estructurados, sitemap y robots.
  *
- * ⚠️ ANTES DE PUBLICAR: reemplaza SITE_URL y los datos de BUSINESS por los reales.
- * De SITE_URL dependen la URL canónica, Open Graph, el sitemap y el JSON-LD;
- * si queda mal, Google indexará URLs que no existen.
+ * Los datos del negocio salen del bloque «COMPLETAR» de
+ * `prompt-web-agencia-astro.md` (raíz del proyecto). Ese archivo manda: si algo
+ * cambia allí, cambia aquí.
+ *
+ * ⚠️ CONVENCIÓN DE PENDIENTES: todo valor que aún no es real se escribe con
+ * XXXX, igual que en el prompt. El helper `pendiente()` los detecta, y con eso:
+ *   1. el JSON-LD omite el dato en lugar de publicar un RUC o un teléfono falso;
+ *   2. el sitio no pinta enlaces `tel:` ni `wa.me` rotos;
+ *   3. `npm run build` avisa por consola de lo que falta.
+ * Nunca sustituyas un XXXX por un valor «de relleno» para que se vea completo.
  */
 
 /** Dominio final, sin barra al final. Debe coincidir con `site` en astro.config.mjs. */
-export const SITE_URL = 'https://www.kovenza.com';
+export const SITE_URL = 'https://kovenza.pe';
 
 export const SITE = {
   /** ≤ 60 caracteres para que Google no lo trunque en resultados. */
-  title: 'Desarrollo de Software a Medida y Apps Web | Kovenza',
+  title: 'Software a medida, IA y ERP para empresas | Kovenza',
   /** 150–160 caracteres, con propuesta de valor + llamada a la acción. */
   description:
-    'Fábrica de software en Lima: sistemas a medida, apps web y landing pages de trading. Propuesta con precio cerrado en 72 h y soporte incluido. Escríbenos.',
+    'Desarrollamos software a medida, automatización con IA, infraestructura y ERP para empresas en Perú y LATAM. Diagnóstico sin costo y propuesta con precio cerrado.',
   name: 'Kovenza',
   lang: 'es-PE',
   locale: 'es_PE',
@@ -24,66 +31,76 @@ export const SITE = {
    */
   ogImage: '/og-image.png',
   ogImageAlt:
-    'Kovenza — desarrollo de software a medida, apps web y sistemas para empresas en Perú',
-  themeColor: '#0f153a',
+    'Kovenza — software a medida, automatización con IA, infraestructura y ERP para empresas en Perú',
+  /** Debe coincidir con `--paper` de global.css: es el color de la barra del navegador. */
+  themeColor: '#1c1640',
 } as const;
 
 /**
- * ⚠️ Datos de muestra. Sustituir por los reales antes de publicar: el RUC, la
- * dirección y el teléfono alimentan el JSON-LD de negocio local y deben ser
- * idénticos a los de Google Business Profile (NAP consistente).
+ * `true` cuando el dato sigue siendo un placeholder del prompt (contiene XXX) o
+ * está vacío. Se usa para no publicar datos falsos ni enlaces rotos.
+ */
+export const pendiente = (valor?: string | null): boolean =>
+  !valor || /X{3,}/i.test(valor);
+
+/**
+ * Identidad legal y de contacto. Valores tomados del prompt:
+ *   MARCA        → Kovenza
+ *   RAZÓN SOCIAL → Castro Capital Group S.A.C.
+ *   EMAIL        → hola@kovenza.pe
+ *   CIUDAD/PAÍS  → Lima, Perú
+ *
+ * ⚠️ RUC, WhatsApp y teléfono siguen pendientes en el prompt. Hasta que existan,
+ * el sitio los oculta en lugar de inventarlos.
  */
 export const BUSINESS = {
-  legalName: 'Kovenza S.A.C.',
-  taxId: '20601234567',
-  foundingDate: '2018',
-  yearsActive: 8,
-  email: 'hola@kovenza.com',
+  legalName: 'Castro Capital Group S.A.C.',
+  taxId: '20XXXXXXXXX',
+  email: 'hola@kovenza.pe',
   /** Formato E.164: obligatorio para que Google lo interprete bien. */
-  phone: '+51987654321',
-  phoneDisplay: '+51 987 654 321',
-  whatsapp: 'https://wa.me/51987654321',
+  phone: '+51XXXXXXXXX',
+  phoneDisplay: '+51 XXX XXX XXX',
+  /** E.164 sin «+», sin espacios y sin guiones: es lo que espera wa.me. */
+  whatsappE164: '51XXXXXXXXX',
+  /**
+   * Sin dirección de calle mientras no haya oficina que declarar: una dirección
+   * inventada rompe el NAP con Google Business Profile y es peor que no tenerla.
+   */
   address: {
-    street: 'Av. Javier Prado Este 1234, of. 802',
-    district: 'San Isidro',
     city: 'Lima',
     region: 'Lima',
-    postalCode: '15046',
     countryCode: 'PE',
   },
-  geo: { lat: -12.0931, lng: -77.0465 },
   openingHours: 'Mo-Fr 09:00-19:00',
   openingHoursDisplay: 'Lunes a viernes · 9:00 a 19:00 (GMT-5)',
-  areaServed: ['Perú', 'Chile', 'Colombia', 'México'],
+  /** MERCADOS OBJETIVO del prompt: Perú y LATAM (EE.UU. se evalúa después). */
+  areaServed: [
+    { type: 'Country', name: 'Perú' },
+    { type: 'Place', name: 'América Latina' },
+  ],
 } as const;
 
 /**
- * Métricas de agencia. Números específicos y verificables: la guía de contenido
- * es explícita en que "347 proyectos" genera más confianza que "+300 proyectos".
- * ⚠️ Mantener sincronizados con la realidad; son revisables por el cliente.
+ * Mensaje precargado del botón de WhatsApp. Se deja la frase abierta a propósito:
+ * que el usuario complete sube la tasa de respuesta.
  */
-export const METRICS = {
-  projects: 347,
-  clients: 182,
-  retention: 84,
-  uptime: '99.94%',
-  satisfaction: '4.8',
-  reviews: 182,
-  /** Disponibilidad real para nuevos proyectos (crea urgencia honesta). */
-  availability: 'Setiembre 2026',
-  openSlots: 2,
-} as const;
+export const WHATSAPP_MENSAJE = 'Hola Kovenza, vi su web. Necesito: ';
+
+/** Enlace de WhatsApp, o `null` si el número aún no está configurado. */
+export const whatsappUrl = (mensaje: string = WHATSAPP_MENSAJE): string | null =>
+  pendiente(BUSINESS.whatsappE164)
+    ? null
+    : `https://wa.me/${BUSINESS.whatsappE164}?text=${encodeURIComponent(mensaje)}`;
 
 /**
  * Perfiles sociales reales. Alimentan `sameAs` del JSON-LD, que es lo que
  * permite a Google enlazar la marca con sus perfiles verificados.
- * ⚠️ Borra los que no existan: un `sameAs` a una URL rota resta confianza.
+ *
+ * ⚠️ Vacío a propósito: los perfiles que había aquí no existen y un `sameAs` a
+ * una URL rota resta confianza. Añade solo los que estén publicados y activos:
+ *   { name: 'LinkedIn', url: 'https://www.linkedin.com/company/...' }
  */
-export const SOCIALS = [
-  { name: 'LinkedIn', url: 'https://www.linkedin.com/company/kovenza' },
-  { name: 'GitHub', url: 'https://github.com/kovenza' },
-  { name: 'Instagram', url: 'https://www.instagram.com/kovenza' },
-] as const;
+export const SOCIALS: readonly { name: string; url: string }[] = [];
 
 /** Secciones de la landing (one-page). Se usan en nav, footer y enlazado interno. */
 export const SECTIONS = {
@@ -91,12 +108,10 @@ export const SECTIONS = {
   nosotros: '#nosotros',
   servicios: '#servicios',
   proyectos: '#proyectos',
-  galeria: '#galeria',
   proceso: '#proceso',
   portal: '#portal',
   clientes: '#clientes',
   mantenimiento: '#mantenimiento',
-  equipo: '#equipo',
   faq: '#faq',
   contacto: '#contacto',
 } as const;
@@ -105,3 +120,21 @@ export const LEGAL = {
   privacidad: '/privacidad',
   terminos: '/terminos',
 } as const;
+
+/**
+ * Aviso en consola durante `npm run dev` y `npm run build`. No rompe la
+ * compilación —el sitio debe poder verse— pero deja constancia de lo que falta.
+ */
+const faltantes = [
+  ['RUC', BUSINESS.taxId],
+  ['WhatsApp', BUSINESS.whatsappE164],
+  ['Teléfono', BUSINESS.phone],
+].filter(([, valor]) => pendiente(valor));
+
+if (faltantes.length) {
+  console.warn(
+    `\n⚠️  Kovenza — datos pendientes en src/consts.ts: ${faltantes
+      .map(([campo]) => campo)
+      .join(', ')}. Se ocultan del sitio y del JSON-LD hasta que sean reales.\n`
+  );
+}

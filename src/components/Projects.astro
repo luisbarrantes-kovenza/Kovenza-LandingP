@@ -1,41 +1,52 @@
 ---
 /**
- * Portafolio filtrable. Cada tarjeta resume el caso en formato
- * Problema → Solución → Resultado, con una métrica dura visible.
- * Los datos salen de src/data/projects.ts, que alimenta también la galería y el
- * ItemList del JSON-LD.
+ * Portafolio. Cada tarjeta resume el caso con lo que esté verificado: los
+ * bloques de problema, solución y métrica solo se pintan si el dato existe en
+ * `data/projects.ts`. Los datos alimentan también la galería y el ItemList del
+ * JSON-LD.
+ *
+ * La barra de filtros aparece únicamente cuando hay casos de más de una
+ * categoría: con un solo proyecto, filtrar no filtra nada.
  */
 import { projects, projectFilters } from '../data/projects';
+
+const categorias = new Set(projects.map((p) => p.filter));
+const filtrosVisibles = projectFilters.filter(
+  (f) => f.id === 'todos' || categorias.has(f.id)
+);
+const mostrarFiltros = categorias.size > 1;
 ---
 
 <section class="projects section" id="proyectos" aria-label="Casos de estudio">
   <div class="container">
     <div class="section-head section-head--center" data-reveal>
-      <p class="eyebrow">Casos de estudio</p>
-      <h2 class="section-title">Problema, solución y resultado medible</h2>
+      <p class="eyebrow">Casos</p>
+      <h2 class="section-title">Lo que hemos <span class="hl">construido</span></h2>
       <p>
-        Ocho proyectos en producción con usuarios reales. Cada uno indica el tiempo de desarrollo,
-        el equipo asignado y qué cambió en el negocio del cliente.
+        Tres productos en los que trabajamos, con capturas propias. Haz clic en cualquiera para ver
+        el detalle: qué resuelve y qué incluye por dentro.
       </p>
     </div>
 
-    <div class="filters" role="group" aria-label="Filtrar casos por tipo de proyecto" data-reveal>
-      {
-        projectFilters.map((f) => (
-          <button
-            class="filters__btn"
-            type="button"
-            data-filter={f.id}
-            data-active={f.id === 'todos' ? 'true' : 'false'}
-            aria-pressed={f.id === 'todos' ? 'true' : 'false'}
-          >
-            {f.label}
-          </button>
-        ))
-      }
-    </div>
+    {
+      mostrarFiltros && (
+        <div class="filters" role="group" aria-label="Filtrar casos por tipo de proyecto" data-reveal>
+          {filtrosVisibles.map((f) => (
+            <button
+              class="filters__btn"
+              type="button"
+              data-filter={f.id}
+              data-active={f.id === 'todos' ? 'true' : 'false'}
+              aria-pressed={f.id === 'todos' ? 'true' : 'false'}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      )
+    }
 
-    <div class="projects__grid" id="projectsGrid">
+    <div class="projects__grid" id="projectsGrid" data-count={projects.length}>
       {
         projects.map((p, i) => (
           <article
@@ -46,62 +57,82 @@ import { projects, projectFilters } from '../data/projects';
             data-reveal-delay={(i % 3) * 100}
           >
             <div class={`prj__thumb prj__thumb--${p.kind}`}>
-              {p.kind === 'chart' && (
+              {/* Con captura propia se usa la captura; los dibujos de abajo son
+                  el respaldo para un caso que todavía no tenga imagen. */}
+              {p.cover && (
+                <img
+                  class="prj__cover"
+                  src={p.cover}
+                  alt=""
+                  width="1440"
+                  height="630"
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
+              {!p.cover && p.kind === 'chart' && (
                 <svg viewBox="0 0 300 150" preserveAspectRatio="none" aria-hidden="true">
                   <path d="M0 120 L38 104 L76 112 L114 74 L152 86 L190 48 L228 60 L266 26 L300 16" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" opacity="0.9" />
                   <path d="M0 120 L38 104 L76 112 L114 74 L152 86 L190 48 L228 60 L266 26 L300 16 L300 150 L0 150 Z" fill="#fff" opacity="0.14" />
                 </svg>
               )}
-              {p.kind === 'panel' && (
+              {!p.cover && p.kind === 'panel' && (
                 <div class="thumb-panel" aria-hidden="true">
                   <span /><span /><span /><span /><span /><span />
                 </div>
               )}
-              {p.kind === 'app' && (
+              {!p.cover && p.kind === 'app' && (
                 <div class="thumb-app" aria-hidden="true">
                   <i /><i /><i />
                 </div>
               )}
-              {p.kind === 'site' && (
+              {!p.cover && p.kind === 'site' && (
                 <div class="thumb-site" aria-hidden="true">
                   <b /><u /><u />
                 </div>
               )}
               <span class="prj__cat">{p.category}</span>
-              <span class="prj__time">{p.duration}</span>
+              {(p.duration || p.status) && <span class="prj__time">{p.duration ?? p.status}</span>}
             </div>
 
             <div class="prj__body">
               <h3>{p.name}</h3>
               <p class="prj__tagline">{p.tagline}</p>
 
-              <dl class="prj__case">
-                <div>
-                  <dt>Problema</dt>
-                  <dd>{p.problem}</dd>
-                </div>
-                <div>
-                  <dt>Solución</dt>
-                  <dd>{p.solution}</dd>
-                </div>
-              </dl>
+              {(p.problem || p.solution) && (
+                <dl class="prj__case">
+                  {p.problem && (
+                    <div>
+                      <dt>Problema</dt>
+                      <dd>{p.problem}</dd>
+                    </div>
+                  )}
+                  {p.solution && (
+                    <div>
+                      <dt>Qué construimos</dt>
+                      <dd>{p.solution}</dd>
+                    </div>
+                  )}
+                </dl>
+              )}
 
-              <p class="prj__result">
-                <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
-                  <path d="M3 15l5-6 4 3 5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                {p.headline}
-              </p>
+              {p.headline && (
+                <p class="prj__result">
+                  <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
+                    <path d="M3 15l5-6 4 3 5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  {p.headline}
+                </p>
+              )}
 
-              <ul class="prj__stack" aria-label={`Tecnologías usadas en ${p.name}`}>
-                {p.stack.slice(0, 4).map((tech) => (
-                  <li>{tech}</li>
-                ))}
-                {p.stack.length > 4 && <li>+{p.stack.length - 4}</li>}
-              </ul>
-
-              <a class="prj__link" href="#galeria" data-open-project={p.slug}>
-                Ver caso completo de {p.name} <span aria-hidden="true">»</span>
+              {/* Sin JS el enlace ancla a la propia tarjeta; con JS abre el modal. */}
+              <a
+                class="prj__link"
+                href={`#proyecto-${p.slug}`}
+                data-open-project={p.slug}
+                aria-label={`Ver el caso completo de ${p.name}`}
+              >
+                Ver caso completo <span aria-hidden="true">»</span>
               </a>
             </div>
           </article>
@@ -110,8 +141,8 @@ import { projects, projectFilters } from '../data/projects';
     </div>
 
     <p class="projects__foot" data-reveal>
-      ¿Quieres ver un caso parecido al tuyo?
-      <a href="#contacto">Pídenos el portafolio completo con referencias de clientes</a>.
+      ¿Lo tuyo se parece a esto?
+      <a href="#contacto">Cuéntanos el caso y te decimos cómo lo abordaríamos</a>.
     </p>
   </div>
 </section>
@@ -129,7 +160,7 @@ import { projects, projectFilters } from '../data/projects';
     padding: 10px 22px;
     border: 1px solid var(--line);
     border-radius: var(--radius-pill);
-    background: #fff;
+    background: var(--surface);
     color: var(--ink-soft);
     font-family: 'Poppins', sans-serif;
     font-size: 14px;
@@ -139,13 +170,13 @@ import { projects, projectFilters } from '../data/projects';
   }
 
   .filters__btn:hover {
-    border-color: var(--violet);
-    color: var(--violet);
+    border-color: var(--accent);
+    color: var(--accent);
   }
 
   .filters__btn[data-active='true'] {
-    background: var(--violet);
-    border-color: var(--violet);
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
     color: #fff;
   }
 
@@ -156,12 +187,23 @@ import { projects, projectFilters } from '../data/projects';
     align-items: start;
   }
 
+  /* Con uno o dos casos, se centran en lugar de quedar sueltos a la izquierda. */
+  .projects__grid[data-count='1'] {
+    grid-template-columns: minmax(0, 560px);
+    justify-content: center;
+  }
+
+  .projects__grid[data-count='2'] {
+    grid-template-columns: repeat(2, minmax(0, 430px));
+    justify-content: center;
+  }
+
   .prj {
     display: flex;
     flex-direction: column;
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    background: #fff;
+    background: var(--surface);
     overflow: hidden;
     scroll-margin-top: 130px;
     transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
@@ -203,6 +245,30 @@ import { projects, projectFilters } from '../data/projects';
     height: 100%;
   }
 
+  /* Captura real: llena la miniatura y se ancla arriba, que es donde está la
+     cabecera de la pantalla y lo que identifica el producto. */
+  .prj__cover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  .prj__thumb::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    /* Oscurece la captura lo justo para que las etiquetas se lean encima. */
+    background: linear-gradient(180deg, rgba(17, 12, 38, 0.62), rgba(17, 12, 38, 0.18) 55%, rgba(17, 12, 38, 0.5));
+  }
+
+  .prj__cat,
+  .prj__time {
+    z-index: 1;
+  }
+
   .prj__cat,
   .prj__time {
     position: absolute;
@@ -222,9 +288,12 @@ import { projects, projectFilters } from '../data/projects';
     left: 16px;
   }
 
+  /* «Entregado»: naranja de relleno con tinta oscura encima (5.7:1). En blanco
+     el contraste se quedaba en 3:1 y no pasaba el AA. */
   .prj__time {
     right: 16px;
-    background: rgba(132, 76, 173, 0.85);
+    background: var(--orange-fill);
+    color: var(--paper);
   }
 
   /* Miniaturas ------------------------------------------------------------ */
@@ -349,8 +418,8 @@ import { projects, projectFilters } from '../data/projects';
     margin-top: 18px;
     padding: 10px 14px;
     border-radius: var(--radius-sm);
-    background: var(--paper-tint);
-    color: var(--violet);
+    background: var(--chip);
+    color: var(--chip-ink);
     font-size: 13.4px;
     font-weight: 600;
   }
@@ -380,7 +449,7 @@ import { projects, projectFilters } from '../data/projects';
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    color: var(--indigo-800);
+    color: var(--ink);
     font-family: 'Poppins', sans-serif;
     font-size: 13.8px;
     font-weight: 600;
@@ -389,7 +458,7 @@ import { projects, projectFilters } from '../data/projects';
   }
 
   .prj__link:hover {
-    color: var(--violet);
+    color: var(--accent);
     gap: 14px;
   }
 
@@ -400,7 +469,7 @@ import { projects, projectFilters } from '../data/projects';
   }
 
   .projects__foot a {
-    color: var(--violet);
+    color: var(--accent);
     font-weight: 600;
     border-bottom: 1px solid currentColor;
   }
